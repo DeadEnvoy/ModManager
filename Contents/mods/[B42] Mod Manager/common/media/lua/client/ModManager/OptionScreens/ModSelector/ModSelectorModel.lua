@@ -216,6 +216,7 @@ function ModSelector.Model:reloadMods()
                 data.modInfo = modInfo
                 data.name = modInfo:getName()
                 data.icon = modInfo:getIcon()
+                data.iconTexture = Texture.trygetTexture(data.icon) or Texture.trygetTexture("Item_Pie.png")
                 data.author = modInfo:getAuthor() or ""
                 local rawCategory = modInfo:getCategory()
                 if rawCategory ~= "" then
@@ -252,7 +253,21 @@ function ModSelector.Model:reloadMods()
 
     self:buildDependencyGraph()
 
+    self.initialModsOrder = {}
+    local activeModArray = self:getActiveMods():getMods()
+    for i = 0, activeModArray:size() - 1 do
+        table.insert(self.initialModsOrder, activeModArray:get(i))
+    end
+
     self:refreshMods()
+end
+
+function ModSelector.Model:restoreInitialMods()
+    local modArray = self:getActiveMods():getMods()
+    modArray:clear()
+    for _, modId in ipairs(self.initialModsOrder) do
+        modArray:add(modId)
+    end
 end
 
 function ModSelector.Model:buildDependencyGraph()
@@ -299,6 +314,15 @@ function ModSelector.Model:refreshMods()
     end
 
     self:updateIncompatibleFlags()
+
+    local total, active, enabled, disabled = 0, 0, 0, 0
+    for _, modData in pairs(self.mods) do
+        total = total + 1
+        if modData.defaultActive then active = active + 1 end
+        if modData.isActive and not modData.defaultActive then enabled = enabled + 1 end
+        if not modData.isActive and modData.defaultActive then disabled = disabled + 1 end
+    end
+    self.modCounts = { total = total, active = active, enabled = enabled, disabled = disabled }
 
     self:sortMods()
 

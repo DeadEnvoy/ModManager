@@ -6,21 +6,29 @@ local ModListBox = ModSelector.ModListBox
 local FONT_HGT_SMALL = getTextManager():getFontHeight(UIFont.Small)
 local BUTTON_HGT = FONT_HGT_SMALL + 6
 local UI_BORDER_SPACING = 10
+local TEXT_SPACING = getTextManager():MeasureStringX(UIFont.Small, "  ")
 local GHC = getCore():getGoodHighlitedColor()
 local BHC = getCore():getBadHighlitedColor()
 
 function ModListBox:doDrawItem(y, item, alt)
-    local isMouseOver = self.mouseoverselected == item.index
     local height = UI_BORDER_SPACING*2 + BUTTON_HGT + 2
 
+    local yOnScreen = y + self:getYScroll()
+    if (yOnScreen + height < 0) or (yOnScreen >= self.height) then
+        return y + height
+    end
+
+    local width = self.width
+    local isMouseOver = self.mouseoverselected == item.index
+
     if self.selected == item.index then
-        self:drawRect(0, y, self:getWidth(), height, 0.3, 0.7, 0.35, 0.15)
+        self:drawRect(0, y, width, height, 0.3, 0.7, 0.35, 0.15)
 
         if self.parent.joyfocus ~= nil and self.parent.joypadListFocus then
             self:drawTextureScaled(self.joypadStarButtonTex, self:getWidth() - 48 - 40, 8 + y, 24, 24, 1, 1, 1, 1)
         end
     end
-    self:drawRectBorder(0, y, self:getWidth(), height, 0.5, self.borderColor.r, self.borderColor.g, self.borderColor.b)
+    self:drawRectBorder(0, y, width, height, 0.5, self.borderColor.r, self.borderColor.g, self.borderColor.b)
     self:drawRectBorder(height-1, y, 1, height, 0.5, self.borderColor.r, self.borderColor.g, self.borderColor.b)
 
     local shift = (height - self.boxSize)/2
@@ -43,7 +51,7 @@ function ModListBox:doDrawItem(y, item, alt)
 
     local iconX = height + UI_BORDER_SPACING
     local iconY = y + (height - BUTTON_HGT) / 2
-    local iconTexture = Texture.trygetTexture(item.item.icon) or Texture.trygetTexture("Item_Pie.png")
+    local iconTexture = item.item.iconTexture or Texture.trygetTexture("Item_Pie.png")
     self:drawTextureScaled(iconTexture, iconX, iconY, BUTTON_HGT, BUTTON_HGT, 1, 1, 1, 1)
 
     if item.item.hasSupportLinks then
@@ -60,12 +68,12 @@ function ModListBox:doDrawItem(y, item, alt)
     if self:isVScrollBarVisible() then
         starOffset = 10
     end
-    local starX = self:getWidth() - UI_BORDER_SPACING - BUTTON_HGT - 1 - starOffset
+    local starX = width - UI_BORDER_SPACING - BUTTON_HGT - 1 - starOffset
     local starY = y + UI_BORDER_SPACING + 1
 
     local showStar = item.item.favorite or isMouseOver
 
-    local author = item.item.modInfo:getAuthor()
+    local author = item.item.author
     local authorText = ""
     local authorWidth = 0
 
@@ -82,7 +90,7 @@ function ModListBox:doDrawItem(y, item, alt)
     local nameToDraw = item.item.name
     local nameX = height * 2
     local nameWidth = getTextManager():MeasureStringX(self.font, nameToDraw)
-    local textSpacing = getTextManager():MeasureStringX(UIFont.Small, "  ")
+    local textSpacing = TEXT_SPACING
     local rightBoundary = starX - textSpacing
     if authorText ~= "" then
         rightBoundary = authorX - authorWidth - textSpacing
@@ -109,7 +117,7 @@ function ModListBox:doDrawItem(y, item, alt)
     if item.item.isHidden then
         r,g,b = 0.6, 0.6, 0.6
     end
-    local category = self.model:getCategory(item.item.modId)
+    local category = item.item.category
     local categoryText = ""
     local categoryWidth = 0
     if category and category ~= "" then
@@ -122,10 +130,15 @@ function ModListBox:doDrawItem(y, item, alt)
         if categoryText ~= "" then
             truncBoundary = truncBoundary - categoryWidth - textSpacing
         end
-        while #nameToDraw > 5 and (nameX + getTextManager():MeasureStringX(self.font, nameToDraw .. "...") > truncBoundary) do
-            nameToDraw = string.sub(nameToDraw, 1, #nameToDraw - 1)
+        if item.truncCacheKey ~= truncBoundary then
+            local truncated = item.item.name
+            while #truncated > 5 and (nameX + getTextManager():MeasureStringX(self.font, truncated .. "...") > truncBoundary) do
+                truncated = string.sub(truncated, 1, #truncated - 1)
+            end
+            item.truncCacheKey = truncBoundary
+            item.truncCache = truncated .. "..."
         end
-        nameToDraw = nameToDraw .. "..."
+        nameToDraw = item.truncCache
     end
 
     self:drawText(nameToDraw, height*2, y+itemPadY, r, g, b, 0.9, self.font)

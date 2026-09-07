@@ -188,16 +188,11 @@ function ModSelector:prerender()
     ISPanelJoypad.prerender(self)
     self:drawTextCentre(getText("UI_mods_SelectMods"), self.width / 2, 10, 1, 1, 1, 1, UIFont.Large)
 
-    local total, active, enabled, disabled = 0, 0, 0, 0
-
-    if self.model and self.model.mods then
-        for _, mod in pairs(self.model.mods) do
-            total = total + 1
-            if mod.defaultActive then active = active + 1 end
-            if mod.isActive and not mod.defaultActive then enabled = enabled + 1 end
-            if not mod.isActive and mod.defaultActive then disabled = disabled + 1 end
-        end
-    end
+    local counts = self.model and self.model.modCounts
+    local total = counts and counts.total or 0
+    local active = counts and counts.active or 0
+    local enabled = counts and counts.enabled or 0
+    local disabled = counts and counts.disabled or 0
 
     local txtX, txtY, font = UI_BORDER_SPACING + 1, 15, UIFont.Medium
 
@@ -284,6 +279,23 @@ function ModSelector:onSortAndApply()
         modArray:add(modId)
     end
 
+    self:onAccept()
+end
+
+function ModSelector:acceptChanges(button)
+    if button.internal == "YES" then
+        self:onAccept()
+        return
+    end
+
+    self.model:restoreInitialMods()
+    for id, modData in pairs(self.model.mods) do
+        if self.model.favs[id] ~= modData.defaultFav then
+            self.model.favs[id] = modData.defaultFav
+        end
+    end
+
+    self.model:refreshMods()
     self:onAccept()
 end
 
