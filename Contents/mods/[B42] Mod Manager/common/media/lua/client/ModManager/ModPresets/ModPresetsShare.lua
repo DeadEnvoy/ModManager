@@ -31,7 +31,16 @@ function ModPresetsShare:createChildren()
         local modData = self.model.mods[modId]
         if modData and modData.workshopIDStr and modData.workshopIDStr ~= "" and (modData.timeUpdated or 0) ~= 0 then
             table.insert(mpModIds, modId)
-            table.insert(workshopIds, modData.workshopIDStr)
+            local duplicate = false
+            for _, id in ipairs(workshopIds) do
+                if id == modData.workshopIDStr then
+                    duplicate = true
+                    break
+                end
+            end
+            if not duplicate then
+                table.insert(workshopIds, modData.workshopIDStr)
+            end
         end
     end
 
