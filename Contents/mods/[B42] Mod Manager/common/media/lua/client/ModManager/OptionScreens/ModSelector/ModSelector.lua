@@ -60,7 +60,7 @@ function ModSelector:create()
 
     local btnWidth = BUTTON_PADDING + getTextManager():MeasureStringX(UIFont.Small, getText("UI_btn_back"))
     self.backButton = ISButton:new(UI_BORDER_SPACING + 1, self.height - BUTTON_HGT - UI_BORDER_SPACING - 1, btnWidth,
-        BUTTON_HGT, getText("UI_btn_back"), self, ModSelector.onOptionMouseDown);
+        BUTTON_HGT, getText("UI_btn_back"), self, ModSelector.onBackMouseDown);
     self.backButton.internal = "BACK";
     self.backButton:initialise();
     self.backButton:instantiate();
@@ -282,12 +282,7 @@ function ModSelector:onSortAndApply()
     self:onAccept()
 end
 
-function ModSelector:acceptChanges(button)
-    if button.internal == "YES" then
-        self:onAccept()
-        return
-    end
-
+function ModSelector:onBackMouseDown()
     self.model:restoreInitialMods()
     for id, modData in pairs(self.model.mods) do
         if self.model.favs[id] ~= modData.defaultFav then
