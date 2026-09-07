@@ -298,6 +298,14 @@ function ModSelector.Model:refreshMods()
         modData.category = self:getCategory(modId)
     end
 
+    self:updateIncompatibleFlags()
+
+    self:sortMods()
+
+    self.view:updateView()
+end
+
+function ModSelector.Model:updateIncompatibleFlags()
     for modId, modData in pairs(self.mods) do
         modData.incompatibleWith = self.incompatibles[modId]
         modData.isIncompatible = false
@@ -313,10 +321,6 @@ function ModSelector.Model:refreshMods()
 
         modData.requireMods = self.requirements[modId].dependsOn
     end
-
-    self:sortMods()
-
-    self.view:updateView()
 end
 
 function ModSelector.Model:filterMods(category, searchWord, favoriteMode, onlyEnabled, onlyDisabled, showHidden)
@@ -642,7 +646,9 @@ function ModSelector.Model:forceActivateMods(modInfo, activate, bypassConfirm, s
         end
     end
 
-    if not suppressRefresh then
+    if suppressRefresh then
+        self:updateIncompatibleFlags()
+    else
         self:refreshMods()
     end
 end
