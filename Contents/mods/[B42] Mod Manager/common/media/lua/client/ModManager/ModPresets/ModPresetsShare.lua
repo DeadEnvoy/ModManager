@@ -42,8 +42,8 @@ function ModPresetsShare:createChildren()
         displayName = dateFormat:format(calendar:getTime())
     end
 
-    local soloString = displayName .. ":" .. table.concat(modIds, ";") .. ";"
-    local modIdsString = table.concat(mpModIds, ";") .. ";"
+    local soloString = displayName .. ":" .. table.concat(modIds, ";")
+    local modIdsString = table.concat(mpModIds, ";")
     local workshopIdsString = table.concat(workshopIds, ";")
 
     y = self:createRow(getText("UI_mainscreen_solo") .. ":", soloString, y)
