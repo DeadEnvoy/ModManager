@@ -46,8 +46,8 @@ function ModPresetsWindow:createChildren()
     self.presetsList:setOnMouseDownFunction(self, self.onSelectPreset)
     self.presetsList.drawBorder = true
     self.presetsList.parent = self
-    self.presetsList.deletePresetTexture = getTexture("media/ui/ModManager/Icons/Trash_" .. FONT_HGT_SMALL .. ".png")
-    
+    self.presetsList.deletePresetTexture = getTexture("media/ui/ModManager/Icons/" .. FONT_HGT_SMALL .. "/Trash.png")
+
     self.presetsList.onMouseDown = function(list, x, y)
         if self:onPresetListMouseDown(list, x, y) then return end
         ISScrollingListBox.onMouseDown(list, x, y)

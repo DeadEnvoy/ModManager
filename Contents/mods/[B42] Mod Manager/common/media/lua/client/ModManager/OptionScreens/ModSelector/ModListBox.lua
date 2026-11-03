@@ -9,6 +9,8 @@ local UI_BORDER_SPACING = 10
 local TEXT_SPACING = getTextManager():MeasureStringX(UIFont.Small, "  ")
 local GHC = getCore():getGoodHighlitedColor()
 local BHC = getCore():getBadHighlitedColor()
+local LOCK_ICON = getTexture("media/ui/ModManager/Icons/" .. FONT_HGT_LARGE .. "/Lock.png")
+local WARNING_ICON = getTexture("media/ui/ModManager/Icons/" .. FONT_HGT_SMALL .. "/Warning.png")
 
 function ModListBox:doDrawItem(y, item, alt)
     local height = UI_BORDER_SPACING*2 + BUTTON_HGT + 2

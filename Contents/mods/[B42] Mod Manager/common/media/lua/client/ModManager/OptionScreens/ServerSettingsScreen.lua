@@ -859,7 +859,7 @@ Functions.PostHook.Add(ServerSettingsScreen, "create", function(self)
                 end
                 panel.button:setOnClick(onModsPanelButtonChoose, panel);
 
-                local warningTexture = getTexture("media/ui/ModManager/Icons/Warning_" .. FONT_HGT_SMALL .. ".png");
+                local warningTexture = getTexture("media/ui/ModManager/Icons/" .. FONT_HGT_SMALL .. "/Warning.png");
 
                 function panel.listbox:doDrawItem(y, item, _)
                     self:drawRectBorder(0, y, self:getWidth(), self.itemheight - 1, 0.5, self.borderColor.r, self.borderColor.g, self.borderColor.b);

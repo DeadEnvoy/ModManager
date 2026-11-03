@@ -22,7 +22,7 @@ function ModListPresets:createChildren()
     self.presetsButton.internal = "PRESETS"
     self.presetsButton:initialise()
     self.presetsButton:instantiate()
-    self.presetsButton:setImage(getTexture("media/ui/ModManager/Icons/Presets_" .. FONT_HGT_SMALL .. ".png"))
+    self.presetsButton:setImage(getTexture("media/ui/ModManager/Icons/" .. FONT_HGT_SMALL .. "/Presets.png"))
     self.presetsButton:forceImageSize(FONT_HGT_SMALL, FONT_HGT_SMALL)
     self.presetsButton.borderColor = {r=0.5, g=0.5, b=0.5, a=1}
     self:addChild(self.presetsButton)

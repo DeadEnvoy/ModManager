@@ -98,7 +98,7 @@ function ModPresetsShare:createRow(title, content, y)
     local copyBtn = ISButton:new(UI_BORDER_SPACING, y, ENTRY_HGT, ENTRY_HGT, "", self, self.onCopy)
     copyBtn:initialise()
     copyBtn:instantiate()
-    copyBtn:setImage(getTexture("media/ui/ModManager/Icons/Copy_" .. FONT_HGT_SMALL .. ".png"))
+    copyBtn:setImage(getTexture("media/ui/ModManager/Icons/" .. FONT_HGT_SMALL .. "/Copy.png"))
     copyBtn:forceImageSize(FONT_HGT_SMALL, FONT_HGT_SMALL)
     copyBtn.internal = content
     copyBtn:setTooltip(getText("UI_modpresets_copy"))
