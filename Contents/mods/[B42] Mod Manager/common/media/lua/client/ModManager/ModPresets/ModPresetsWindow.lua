@@ -115,7 +115,7 @@ function ModPresetsWindow:createChildren()
     self.historyList:setOnMouseDownFunction(self, self.onSelectPreset)
     self.historyList.drawBorder = true
     self.historyList.parent = self
-    self.historyList.deletePresetTexture = getTexture("media/ui/ModManager/Icons/Trash_" .. FONT_HGT_SMALL .. ".png")
+    self.historyList.deletePresetTexture = getTexture("media/ui/ModManager/Icons/" .. FONT_HGT_SMALL .. "/Trash.png")
 
     self.historyList.onMouseDown = function(list, x, y)
         if self:onPresetListMouseDown(list, x, y) then return end
