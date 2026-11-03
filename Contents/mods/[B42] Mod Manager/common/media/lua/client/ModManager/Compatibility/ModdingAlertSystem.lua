@@ -1,4 +1,3 @@
----@diagnostic disable: inject-field
 require "ISUI/ISRichTextPanel"
 require "ModManager/OptionScreens/ModSelector/ModInfoPanelSupportParam"
 require "ModManager/OptionScreens/ModSelector/ModSelectorModel"
