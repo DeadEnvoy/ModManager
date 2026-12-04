@@ -1,3 +1,7 @@
+# 1.7.1
+**FIXES**
+- Fixed a crash when opening the Mod Options screen if any mod registered a text entry option.
+
 # 1.7.0
 **UI**
 - Added an indicator for mods that cause errors.
