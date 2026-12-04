@@ -49,6 +49,15 @@ local function buildForbiddenMods(candidateModIDs)
     return forbidden;
 end
 
+local function saveServerSettings(pageEdit, settings)
+    getmetatable(pageEdit).onButtonSave({
+        settings = settings,
+        settingsFromUI = function() end,
+        setVisible = function() end,
+        parent = { pageStart = { aboutToShow = function() end, setVisible = function() end } },
+    });
+end
+
 local function modHasSandboxOptions(modID)
     local reader = getModFileReader(modID, "media/sandbox-options.txt", false);
     if reader then
@@ -376,7 +385,7 @@ local function onModsPanelButtonChoose(self)
 
         local reason = "ServerSettingsChange" .. "=" .. settings:getName();
         if ActiveMods.requiresResetLua(activeMods) then
-            settings:saveFiles();
+            saveServerSettings(pageEdit, settings);
             getCore():ResetLua("serversettings", reason);
             return;
         end
@@ -819,7 +828,7 @@ Functions.PostHook.Add(ServerSettingsScreen, "create", function(self)
                         if not self.button:isVisible() then
                             self.button:setVisible(true);
                         end
-                        self.button:setEnable(not self.pageEdit.quickSetupMode);
+                        self.button:setEnable(true);
                     end
                     updateModsCountLabel(self);
                 end);
@@ -968,8 +977,7 @@ Functions.PostHook.Add(ServerSettingsScreen, "create", function(self)
                         self:drawText("[" .. item.item.otherText .. "]", x, y + dy, 0.6, 0.6, 0.6, 0.9, UIFont.Small);
                     end
 
-                    if self.mouseoverselected == item.index and not self:isMouseOverScrollBar()
-                        and not self.mapsPanel.pageEdit.quickSetupMode then
+                    if self.mouseoverselected == item.index and not self:isMouseOverScrollBar() then
                         local textRemove = getText("UI_btn_remove");
                         local textRemoveWid = getTextManager():MeasureStringX(UIFont.Small, textRemove);
                         local btnWid = 8 + textRemoveWid + 8;
@@ -1053,9 +1061,6 @@ Functions.PostHook.Add(ServerSettingsScreen, "create", function(self)
                     ISPanelJoypad.prerender(self);
                     self.buttonMoveUp:setEnable(self:canMoveUp());
                     self.buttonMoveDown:setEnable(self:canMoveDown());
-                    if self.pageEdit.quickSetupMode then
-                        self.comboBox:setEnabled(false);
-                    end
                 end
 
                 function panel:fillComboBox(modsString)
@@ -1306,9 +1311,6 @@ Functions.PostHook.Add(ServerSettingsScreen, "create", function(self)
                     ISPanelJoypad.prerender(self);
                     self.buttonMoveUp:setEnable(self.listbox.selected > 1);
                     self.buttonMoveDown:setEnable(self.listbox.selected < #self.listbox.items);
-                    if self.pageEdit.quickSetupMode then
-                        self.spawnComboBox:setEnabled(false);
-                    end
                 end
 
                 function panel:setSettings(settings)
@@ -1418,7 +1420,7 @@ Functions.PostHook.Add(ServerSettingsScreen, "create", function(self)
                     local dy = (self.itemheight - getTextManager():getFontFromEnum(self.font):getLineHeight()) / 2;
                     self:drawText(item.item.name, 8, y + dy, 0.9, 0.9, 0.9, 0.9, self.font);
 
-                    if self.mouseoverselected == item.index and not self:isMouseOverScrollBar() and not self.spawnPanel.pageEdit.quickSetupMode then
+                    if self.mouseoverselected == item.index and not self:isMouseOverScrollBar() then
                         local smallFontHgt = FONT_LINE_HGT_SMALL;
                         local textRemove = getText("UI_btn_remove");
                         local textRemoveWid = getTextManager():MeasureStringX(UIFont.Small, textRemove);
@@ -1464,191 +1466,6 @@ Functions.PostHook.Add(ServerSettingsScreen, "create", function(self)
         end
     end
 
-    local pageStart = self.pageStart;
-    local editBtn = pageStart.buttonEdit;
-
-    editBtn:setTitle(getText("UI_ServerSettings_ButtonEditAdvanced"));
-    editBtn.tooltip = getText("UI_ServerSettings_ButtonEditAdvanced_tooltip");
-
-    local minHalfW = math.max(
-        getTextManager():MeasureStringX(UIFont.Medium, getText("UI_ServerSettings_ButtonEditBasic")),
-        getTextManager():MeasureStringX(UIFont.Medium, getText("UI_ServerSettings_ButtonEditAdvanced"))
-    ) + UI_BORDER_SPACING * 2;
-    local buttonWid = math.max(pageStart.buttonNew:getWidth(), minHalfW * 2 + UI_BORDER_SPACING);
-    local halfW = (buttonWid - UI_BORDER_SPACING) / 2;
-
-    pageStart.listbox:setWidth(buttonWid);
-    pageStart.listbox:setX((pageStart.width - UI_BORDER_SPACING) / 2 - buttonWid);
-    local buttonX = pageStart.listbox:getRight() + UI_BORDER_SPACING;
-
-    for _, btn in ipairs({ pageStart.buttonNew, pageStart.buttonDuplicate, pageStart.buttonRename, pageStart.buttonDelete }) do
-        if btn then
-            btn:setWidth(buttonWid);
-            btn:setX(buttonX);
-        end
-    end
-
-    editBtn:setWidth(halfW);
-    editBtn:setX(buttonX + halfW + UI_BORDER_SPACING);
-
-    local basicBtn = ISButton:new(buttonX, editBtn:getY(), halfW, editBtn:getHeight(), getText("UI_ServerSettings_ButtonEditBasic"), pageStart, nil);
-    basicBtn:initialise();
-    basicBtn:setAnchorLeft(true);
-    basicBtn:setAnchorTop(false);
-    basicBtn:setAnchorBottom(false);
-    basicBtn.borderColor = editBtn.borderColor;
-    basicBtn:setFont(UIFont.Medium);
-    basicBtn.tooltip = getText("UI_ServerSettings_ButtonEditBasic_tooltip");
-    pageStart:addChild(basicBtn);
-    pageStart.buttonEditBasic = basicBtn;
-
-    pageStart.joypadButtonsY = {};
-    pageStart:insertNewLineOfButtons(pageStart.buttonNew);
-    pageStart:insertNewLineOfButtons(pageStart.buttonEditBasic, pageStart.buttonEdit);
-    pageStart:insertNewLineOfButtons(pageStart.buttonDuplicate);
-    pageStart:insertNewLineOfButtons(pageStart.buttonRename);
-    pageStart:insertNewLineOfButtons(pageStart.buttonDelete);
-    pageStart.joypadIndex = 1;
-    pageStart.joypadIndexY = 1;
-
-    local pageEdit = self.pageEdit;
-    ---@diagnostic disable-next-line: redefined-local
-    pageStart.onButtonEditBasic = function(self)
-        if not self.listbox.items[self.listbox.selected] then return end
-
-        self:setVisible(false);
-
-        local settings = self.listbox.items[self.listbox.selected].item;
-        settings:loadFiles();
-
-        local activeMods = ActiveMods.getById("serversettings");
-        local modArray = activeMods:getMods();
-        modArray:clear();
-        local modIDList = {};
-        local modsString = settings:getServerOptions():getOptionByName("Mods"):getValue();
-        for _, modID in ipairs(ModListUtil.splitModIDs(modsString)) do
-            modArray:add(modID);
-            table.insert(modIDList, modID);
-        end
-
-        local addedMods, removedMods = updateServerSettingsMods(settings, modIDList);
-
-        pageEdit.quickSetupMode = true;
-
-        showPageEdit(pageEdit, settings, JoypadState.getMainMenuJoypad(), modArray, addedMods, removedMods);
-
-        local edit = pageEdit;
-
-        local removeIndexes = {};
-        local currentCategoryName = nil;
-        for i, listItem in ipairs(edit.listbox.items) do
-            local item = listItem.item;
-            if item.category and not item.page then
-                currentCategoryName = item.category.name;
-                if currentCategoryName == "Sandbox" then
-                    table.insert(removeIndexes, i);
-                end
-            elseif item.page and currentCategoryName == "Sandbox" then
-                table.insert(removeIndexes, i);
-            end
-        end
-
-        for idx = #removeIndexes, 1, -1 do
-            local i = removeIndexes[idx];
-            local item = edit.listbox.items[i].item;
-            if item.page and edit.currentPanel == item.panel then
-                edit:removeChild(edit.currentPanel);
-                edit.currentPanel = nil;
-            end
-            edit.listbox:removeItemByIndex(i);
-        end
-
-        for i, listItem in ipairs(edit.listbox.items) do
-            if listItem.item.page then
-                edit.listbox.selected = i;
-                edit:onMouseDownListBox(listItem.item);
-                break;
-            end
-        end
-    end
-    pageStart.buttonEditBasic:setOnClick(pageStart.onButtonEditBasic, pageStart);
-
-    ---@diagnostic disable-next-line: redefined-local
-    pageStart.onButtonEditAdvanced = function(self)
-        if not self.listbox.items[self.listbox.selected] then return end
-
-        self:setVisible(false);
-
-        local settings = self.listbox.items[self.listbox.selected].item;
-        settings:loadFiles();
-
-        local activeMods = ActiveMods.getById("serversettings");
-        local modArray = activeMods:getMods();
-        modArray:clear();
-        local modIDList = {};
-        local modsString = settings:getServerOptions():getOptionByName("Mods"):getValue();
-
-        local serverModIDs = ModListUtil.splitModIDs(modsString);
-
-        local serverModSet = {};
-        for _, modID in ipairs(serverModIDs) do
-            serverModSet[modID] = true;
-        end
-
-        local forbidden = buildForbiddenMods(serverModIDs);
-
-        for requiredModID in pairs(ModListUtil.getProtectedModIDs()) do
-            if not serverModSet[requiredModID] then
-                modArray:add(requiredModID);
-            end
-        end
-
-        for _, modID in ipairs(serverModIDs) do
-            if not forbidden[modID] then
-                modArray:add(modID);
-                table.insert(modIDList, modID);
-            end
-        end
-
-        local addedMods, removedMods = updateServerSettingsMods(settings, modIDList);
-
-        local reason = "ServerSettingsChange" .. "=" .. settings:getName();
-        if ActiveMods.requiresResetLua(activeMods) then
-            getCore():ResetLua("serversettings", reason);
-            return;
-        end
-
-        showPageEdit(pageEdit, settings, JoypadState.getMainMenuJoypad(), modArray, addedMods, removedMods);
-    end
-    pageStart.buttonEdit:setOnClick(pageStart.onButtonEditAdvanced, pageStart);
-
-    local Page1Class = getmetatable(pageStart);
-    if Page1Class then
-        ---@diagnostic disable-next-line: redefined-local
-        Functions.PostHook.Add(Page1Class, "updateWhenVisible", function(self)
-            local itemSelected = self.listbox.items[self.listbox.selected] ~= nil;
-            if self.buttonEditBasic then
-                self.buttonEditBasic:setEnable(itemSelected);
-            end
-        end);
-
-        ---@diagnostic disable-next-line: redefined-local
-        Functions.PostHook.Add(Page1Class, "onResolutionChange", function(self)
-            if self.buttonEditBasic then
-                self.listbox:setX((self.width - UI_BORDER_SPACING) / 2 - self.listbox.width);
-                ---@diagnostic disable-next-line: redefined-local
-                local buttonX = self.listbox:getRight() + UI_BORDER_SPACING;
-                local buttonsToUpdate = { self.buttonNew, self.buttonDuplicate, self.buttonRename, self.buttonDelete };
-                for _, btn in ipairs(buttonsToUpdate) do
-                    if btn then
-                        btn:setX(buttonX);
-                    end
-                end
-                self.buttonEditBasic:setX(buttonX);
-                self.buttonEdit:setX(buttonX + self.buttonEditBasic:getWidth() + UI_BORDER_SPACING);
-            end
-        end);
-    end
 end);
 
 Functions.PostHook.Add(ServerSettingsScreen, "onResetLua", function(self, reason)
@@ -1722,7 +1539,7 @@ Events.OnMainMenuEnter.Add(function()
 
         local addedMods, removedMods = updateServerSettingsMods(self.settings, modIDList);
 
-        self.settings:getServerOptions():saveServerTextFile(self.settings:getName());
+        saveServerSettings(pageEdit, self.settings);
 
         local reason = "ServerSettingsChange" .. "=" .. self.settings:getName();
         if ActiveMods.requiresResetLua(activeMods) then
@@ -1735,53 +1552,14 @@ Events.OnMainMenuEnter.Add(function()
     chooseModsWindow.buttonAccept:setOnClick(chooseModsWindow.onButtonNext, chooseModsWindow);
 
     pageEdit.onButtonCancel = function(self)
-        if not serverFileExists(self.settings:getName() .. "_SandboxVars.lua") and not self.quickSetupMode then
-            self.settings:saveFiles();
-        end
         self:setVisible(false);
         self.parent.initialSelectedSettings = self.settings:getName();
         self.parent.pageStart:aboutToShow();
         self.parent.pageStart:setVisible(true, JoypadState.getMainMenuJoypad());
-        self.quickSetupMode = false;
         local activeMods = ActiveMods.getById("default");
         if ActiveMods.requiresResetLua(activeMods) then
-            local newIds = {};
-            local mods = activeMods:getMods();
-            for i = 0, mods:size() - 1 do
-                table.insert(newIds, mods:get(i));
-            end
             getCore():ResetLua("default", "ServerSettingsReturnToDefault");
         end
     end
     pageEdit.buttonCancel:setOnClick(pageEdit.onButtonCancel, pageEdit);
-
-    pageEdit.onButtonSave = function(self)
-        if self.quickSetupMode then
-            self:settingsFromUIAux("INI", self.settings:getServerOptions());
-            for _, panel in ipairs(self.customui) do
-                if panel.settingsFromUI then
-                    panel:settingsFromUI();
-                end
-            end
-            self.settings:getServerOptions():saveServerTextFile(self.settings:getName());
-        else
-            self:settingsFromUI();
-            self.settings:saveFiles();
-        end
-        self:setVisible(false);
-        self.parent.initialSelectedSettings = self.settings:getName();
-        self.parent.pageStart:aboutToShow();
-        self.parent.pageStart:setVisible(true, JoypadState.getMainMenuJoypad());
-        self.quickSetupMode = false;
-        local activeMods = ActiveMods.getById("default");
-        if ActiveMods.requiresResetLua(activeMods) then
-            local newIds = {};
-            local mods = activeMods:getMods();
-            for i = 0, mods:size() - 1 do
-                table.insert(newIds, mods:get(i));
-            end
-            getCore():ResetLua("default", "ServerSettingsReturnToDefault");
-        end
-    end
-    pageEdit.buttonAccept:setOnClick(pageEdit.onButtonSave, pageEdit);
 end);
