@@ -39,14 +39,16 @@ Use standard Markdown with `# Version` headers. The **first version** in the fil
 
 #### Version Header Formats
 
-All of these are valid:
+Everything after `# ` is taken verbatim as the version header — no digits or brackets are extracted:
 
 ```markdown
 # 1.2.0
 # [1.2.0]
 # 1.2.0 - Bug fixes
-# Version 1.2.0
+# Version - [4.1.0] - 20.01.26
 ```
+
+`##` and `###` headers are regular Markdown headings, not version separators.
 
 #### Supported Markdown Syntax
 
@@ -55,7 +57,6 @@ All of these are valid:
 - `*italic*` or `_italic_` → italic text
 - `***bold italic***` → bold + italic
 - `~~strikethrough~~` → strikethrough
-- `` `code` `` → inline code
 - `[link text](url)` → hyperlink
 
 **Block elements:**
@@ -142,8 +143,8 @@ Uses `[Version]` or `### Version ###` headers. The **last version** in the file 
 
 When a user selects your mod, the changelog is displayed in the **Changelog** tab of the mod info panel:
 
-- **Latest version** is shown in **bright text** (RGB: 0.8, 0.8, 0.8)
-- **Older versions** are shown in **dimmed text** (RGB: 0.4, 0.4, 0.4)
+- **Latest version** is shown in bright text
+- **Older versions** are shown in dimmed text
 - Versions are listed in **chronological order** (newest first for modern Markdown, oldest first for legacy formats)
 
 ### In Workshop Submit
@@ -171,44 +172,6 @@ When publishing your mod to Steam Workshop, [B42] Mod Manager automatically:
 4. **Group changes by category** (New Features, Bug Fixes, etc.)
 5. **Keep entries concise** and user-friendly
 6. **Test your changelog** by viewing it in the mod selector before publishing
-
-## Example: Complete Changelog
-
-```markdown
-# 2.0.0 - Major Update
-
-## New Features
-- **Multiplayer support** for up to 32 players
-- Added new crafting recipes
-- Implemented auto-save feature
-
-## Changes
-- Improved UI responsiveness
-- Optimized memory usage by ~30%
-
-## Bug Fixes
-- Fixed crash when opening large containers
-- Resolved item duplication exploit
-- Fixed typo in tooltip text
-
-## Known Issues
-> Players may experience FPS drops in heavily modded servers
-
-# 1.5.1
-
-- Hotfix: Fixed critical save corruption bug
-- Updated translations
-
-# 1.5.0
-
-- Added French and German translations
-- New items: 10 new weapons
-- Balance changes to existing items
-
-# 1.0.0
-
-- Initial release
-```
 
 ## Troubleshooting
 

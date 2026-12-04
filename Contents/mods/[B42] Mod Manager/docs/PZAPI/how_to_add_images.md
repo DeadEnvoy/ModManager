@@ -14,7 +14,6 @@ modOptions:addImage(imagePath, width)
 ### Behavior
 
 - Images always expand to fill available panel width by default
-- If `width` is specified, it is treated as a width ratio (`0.0..1.0`) of available panel width
 - Values greater than `1.0` are normalized to `1.0`, values below `0.0` are normalized to `0.0`
 - Aspect ratio is always preserved
 - Images are automatically centered horizontally
@@ -38,7 +37,7 @@ The image will occupy 50% of available panel width.
 ## Complete Integration Example
 
 ```lua
-require "ModManager/PZAPI"
+require "ModManager/PZAPI/ModOptions"
 
 local modOptions = PZAPI.ModOptions:create("ModID", "ModName")
 

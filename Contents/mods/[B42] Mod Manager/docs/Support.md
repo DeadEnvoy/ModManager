@@ -2,20 +2,32 @@
 
 Mod Manager lets mod authors add support links to `mod.info`. When a supported link is present, the mod list shows a small support marker, and the mod information panel shows clickable links in the `Support` row.
 
-## Supported services
+## The `support` field
 
-Add one or more of these fields to `mod.info`:
+Add a single `support` field with one or more comma-separated links:
 
-| Field | Service | Accepted link format |
-|-------|---------|----------------------|
-| `tribute` | Tribute | `https://web.tribute.tg/...` |
-| `ko-fi` | Ko-fi | `https://ko-fi.com/...` |
-| `buy-me-a-coffee` | Buy Me a Coffee | `https://buymeacoffee.com/...` |
-| `donationalerts` | DonationAlerts | `https://www.donationalerts.com/...` |
-| `patreon` | Patreon | `https://www.patreon.com/...` |
-| `boosty` | Boosty | `https://boosty.to/...` |
+```
+support=https://web.tribute.tg/d/example,https://www.patreon.com/example
+```
 
-The value must be the full `https://` link. Usernames, handles, shortened links, and links with another domain are ignored.
+Spaces after commas are allowed:
+
+```
+support=https://web.tribute.tg/d/example, https://www.patreon.com/example
+```
+
+The service is detected from the link domain, so the field name does not name the platform. Supported domains:
+
+| Service | Accepted link format |
+|---------|----------------------|
+| Tribute | `https://web.tribute.tg/...` |
+| Ko-fi | `https://ko-fi.com/...` |
+| Buy Me a Coffee | `https://buymeacoffee.com/...` |
+| DonationAlerts | `https://www.donationalerts.com/...` |
+| Patreon | `https://www.patreon.com/...` |
+| Boosty | `https://boosty.to/...` |
+
+The value must be the full `https://` link. Usernames, handles, shortened links, and links with another domain are ignored. Each service appears once even if several of its links are listed; the first one wins, and links are displayed in the order they are listed in the field.
 
 ## Example
 
@@ -24,29 +36,18 @@ name=My Awesome Mod
 id=MyAwesomeMod
 author=Mod Author
 poster=poster.png
-tribute=https://web.tribute.tg/d/example
-patreon=https://www.patreon.com/example
-boosty=https://boosty.to/example
+support=https://web.tribute.tg/d/example,https://www.patreon.com/example
 ```
-
-You can use a single service or list several services at once. Mod Manager displays valid links in this order: Tribute, Ko-fi, Buy Me a Coffee, DonationAlerts, Patreon, Boosty.
 
 ## Invalid values
 
 These values are ignored:
 
 ```
-patreon=example
-patreon=patreon.com/example
-patreon=https://example.com/example
-kofi=https://ko-fi.com/example
+support=example
+support=patreon.com/example
+support=https://example.com/example
 ```
 
-In the last line, the link itself is valid, but the field name is not. Use `ko-fi=` instead.
-
-## Notes for mod authors
-
-- Put the support fields in the root `mod.info` file of your mod.
-- Leave a field out if you do not use that service.
-- Invalid or empty support fields do not show up in the UI.
+An invalid link is skipped, and the rest of the list is still shown.
 - Links are opened through Steam's link filter when selected in Mod Manager.

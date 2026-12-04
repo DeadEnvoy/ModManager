@@ -64,34 +64,9 @@ category=Weapons
 ```
 
 **Important Notes:**
-- Add `category=CategoryName` to your `mod.info` file
-- Replace `CategoryName` with one of the categories from the table above
-- Category names are **case-sensitive** (use exact spelling: `Weapons`, not `weapons`)
+- Spelling is matched case-insensitively and corrected automatically: `weapons` resolves to `Weapons`
 - Only assign **one category** per mod
 - Once set by the author, players cannot change it (unless the author hasn't set one)
-
-**Example `mod.info` files:**
-
-```
-name=Weapon Pack
-id=MyWeaponPack
-description=Adds 50 new weapons
-category=Weapons
-```
-
-```
-name=Farming Overhaul
-id=FarmingOverhaul
-description=Improves farming mechanics
-category=Farming
-```
-
-```
-name=UI Improvements
-id=UIImprovements
-description=Better interface and HUD
-category=Interface
-```
 
 ### Category Name Aliases
 
@@ -112,29 +87,6 @@ The following aliases are automatically converted:
 4. **Use Modpack** only for collections of multiple mods
 5. **Avoid Misc** unless your mod truly doesn't fit any other category
 
-### Category Selection Guide
-
-**If your mod adds...**
-- New weapons → `Weapons`
-- New vehicles → `Vehicles`
-- UI improvements → `Interface`
-- New map areas → `Map`
-- Crafting recipes → `Crafting`
-- Quality of life features → `QoL`
-
-**If your mod is...**
-- A library/API → `Framework`
-- A translation → `Localization`
-- A collection of mods → `Modpack`
-- Focused on realism → `Realistic`
-- Humorous/joke mod → `Silly/Fun`
-
-**If your mod modifies...**
-- Game balance → `Balance`
-- Character traits → `Traits`
-- Skills system → `Skills`
-- Multiplayer features → `Multiplayer`
-
 ## Technical Details
 
 - Invalid category names are ignored
@@ -144,15 +96,14 @@ The following aliases are automatically converted:
 ## Troubleshooting
 
 **Category not showing?**
-- Verify the category name is spelled correctly (case-sensitive)
+- Verify the category name is one from the list above
 - Check that the `category=` line is in your `mod.info` file
 
 **Category not saving?**
 - Verify your `mod.info` file is properly formatted
-- Check that the category name matches one from the list exactly
+- Check that the category name is one from the list above
 - Reload the mod list in-game
 
 **Players can still change the category?**
-- This means the category wasn't set in `mod.info`
-- Add `category=CategoryName` to your `mod.info` file
+- The category wasn't set in `mod.info`, so the player's choice applies
 - Republish your mod to Steam Workshop
