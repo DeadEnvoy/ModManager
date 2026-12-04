@@ -545,15 +545,6 @@ function ModOptionsScreen:createOptionControls(option, page)
         option.element = control;
     end
 
-    if option.setEnabled and option.element then
-        if option.type == "multipletickbox" then
-            for _, value in ipairs(option.values) do
-                option:setEnabled(value.name, value.isEnabled ~= false);
-            end
-        else
-            option:setEnabled(option.isEnabled ~= false);
-        end
-    end
     return label, control
 end
 
@@ -658,6 +649,15 @@ function ModOptionsScreen:layoutControlsOnPanel(panel, addControlsTo, page, labe
                     control:setY(currentY);
                 end
                 currentY = currentY + math.max(label:getHeight(), control:getHeight()) + 10;
+                if option.setEnabled then
+                    if option.type == "multipletickbox" then
+                        for _, value in ipairs(option.values) do
+                            option:setEnabled(value.name, value.isEnabled ~= false);
+                        end
+                    else
+                        option:setEnabled(option.isEnabled ~= false);
+                    end
+                end
             end
         end
     end
