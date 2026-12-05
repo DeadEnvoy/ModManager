@@ -9,6 +9,7 @@ local modMap, hasQueried = {}, false;
 local sessionActive = false;
 
 function SteamWorkshopQuery.OnSteamQueryCompleted(status, info)
+    if not ipairs then return end
     if not sessionActive then
         SteamWorkshopQuery.isRunning = false;
         return
