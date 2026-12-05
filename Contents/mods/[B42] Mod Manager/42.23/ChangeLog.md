@@ -1,3 +1,11 @@
+# 1.7.2
+**FIXES**
+- Fixed an error preventing server profiles from being loaded or saved.
+    - The developers restricted mods from working with vanilla files, so the quick server profile editing mode has been removed.
+
+**MODDING**
+- The collection storage format used at registration has been changed to avoid conflicts with identical names.
+
 # 1.7.1
 **FIXES**
 - Fixed a crash when opening the Mod Options screen if any mod registered a text entry option.
