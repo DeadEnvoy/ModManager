@@ -1,3 +1,8 @@
+
+# 1.7.3
+**TECHNICAL**
+- Restoration of the standard storage directory for mod options and presets.
+
 # 1.7.2
 **FIXES**
 - Fixed an error preventing server profiles from being loaded or saved.
