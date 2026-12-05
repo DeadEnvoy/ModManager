@@ -439,9 +439,9 @@ function ModListData:getModErrors(modID)
     return self.errorsData[modID]
 end
 
-function ModListData:setCollection(name)
-    if self.data.collection == name then return end
-    self.data.collection = name;
+function ModListData:setCollection(key)
+    if self.data.collection == key then return end
+    self.data.collection = key;
     self:save("prefs");
 end
 

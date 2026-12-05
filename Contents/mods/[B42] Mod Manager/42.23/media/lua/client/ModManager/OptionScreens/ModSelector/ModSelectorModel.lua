@@ -260,7 +260,7 @@ end
 
 function ModSelector.Model:setCollection(collection)
     self.currentCollection = collection;
-    ModListData:setCollection(collection and collection.name or nil);
+    ModListData:setCollection(collection and collection.key);
 end
 
 function ModSelector.Model:reloadMods()

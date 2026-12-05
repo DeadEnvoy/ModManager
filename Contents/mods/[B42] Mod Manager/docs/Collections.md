@@ -79,7 +79,9 @@ Registers a collection in Mod Manager.
 | `mods` | `string` | Yes | Semicolon-separated string of all Mod IDs included in the collection (must include `ModManager`). |
 | `optional` | `string` | No | Semicolon-separated string of Mod IDs from `mods` that players are permitted to toggle on and off. |
 
-**Returns:** The created `Collection` object.
+**Returns:** The created `Collection` object, or `nil` if the registration is invalid.
+
+Duplicate collection names across different mods are supported. While two active collections share a name, both entries in the preset list are shown as `Name (modID)`; with unique names the plain name is displayed.
 
 ### Mod rules and behavior
 

@@ -382,8 +382,17 @@ function ModListPresets:updateView()
     end
     self.presetCombo.options = temp;
 
-    for _, name in ipairs(MAPI.Collections:get()) do
-        self.presetCombo:addOptionWithData(name, { collection = MAPI.Collections:get(name) });
+    local collections = MAPI.Collections:get();
+    local nameCounts = {};
+    for _, collection in ipairs(collections) do
+        nameCounts[collection.name] = (nameCounts[collection.name] or 0) + 1;
+    end
+    for _, collection in ipairs(collections) do
+        local label = collection.name;
+        if nameCounts[collection.name] > 1 then
+            label = label .. " (" .. collection.ownerModID .. ")";
+        end
+        self.presetCombo:addOptionWithData(label, { collection = collection });
     end
 
     for name, data in pairs(self.parent.model.presets) do
@@ -753,19 +762,21 @@ Functions.PostHook.Add(ModSelector.Model, "reloadMods", function(self)
         return
     end
 
-    local current = ModListData.data.collection;
-    local collection = current and MAPI.Collections:get(current);
-    if not collection then
-        current = nil;
-    end
+    local currentKey = ModListData.data.collection;
+    local collection = currentKey and MAPI.Collections:get(currentKey);
 
     self:setCollection(collection);
-    combo.selected = 1;
-    if current then
-        combo:select(current);
-    end
-
-    panel:setPresetButtonsVisible(current == nil);
+    panel:setPresetButtonsVisible(collection == nil);
 
     self:refreshMods();
+
+    combo.selected = 1;
+    if collection then
+        for i, opt in ipairs(combo.options) do
+            if isCollectionData(opt.data) and opt.data.collection == collection then
+                combo.selected = i;
+                break;
+            end
+        end
+    end
 end);

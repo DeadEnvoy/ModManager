@@ -1,4 +1,4 @@
-if isServer() then return; end
+if isServer() then return end
 
 local ModListUtil = require("ModManager/Util/ModListUtil");
 local ModOrderRules = require("ModManager/Util/ModOrderRules");
@@ -52,6 +52,7 @@ function Collection:new(name, workshopID, modList, optionalSet, ownerModID)
         options = CollectionOptions:new(),
         optional = optionalSet,
         ownerModID = ownerModID,
+        key = ownerModID .. "/" .. name,
     };
     return setmetatable(o, Collection);
 end
@@ -68,7 +69,7 @@ local function detectCallerModID()
     for i = top - 1, 0, -1 do
         local cf = getCoroutineCallframeStack(coro, i);
         local fn = getFilenameOfCallframe(cf);
-        if fn and not fn:find("ModManager/API.lua", 1, true) then
+        if fn and not fn:find("ModManager/API.lua", 1, true) and not fn:find("ZLib/Util/Functions.lua", 1, true) then
             callerPath = fn:gsub("\\", "/");
             break;
         end
@@ -88,9 +89,7 @@ local function detectCallerModID()
         end
     end
 
-    if bestMatchId ~= "ModManager" then
-        return bestMatchId;
-    end
+    return bestMatchId;
 end
 
 local function buildModSet(modList)
@@ -115,12 +114,15 @@ function MAPI.Collections:create(name, workshopID, mods, optional)
         return nil;
     end
 
-    local existing = collections[name];
+    local ownerModID = detectCallerModID();
+    if not ownerModID then
+        return nil;
+    end
+
+    local existing = collections[ownerModID .. "/" .. name];
     if existing then
         return existing;
     end
-
-    local ownerModID = detectCallerModID();
 
     local modList = splitMods(mods);
     local modSet = buildModSet(modList);
@@ -158,18 +160,23 @@ function MAPI.Collections:create(name, workshopID, mods, optional)
     stripOptionalRequires(optionalSet, mandatoryIds);
 
     local collection = Collection:new(name, workshopID, modList, optionalSet, ownerModID);
-    collections[name] = collection;
+    collections[collection.key] = collection;
     return collection;
 end
 
-function MAPI.Collections:get(name)
-    if not name then
-        local names = {};
-        for collectionName in pairs(collections) do
-            table.insert(names, collectionName);
+function MAPI.Collections:get(key)
+    if not key then
+        local list = {};
+        for _, collection in pairs(collections) do
+            table.insert(list, collection);
         end
-        table.sort(names);
-        return names;
+        table.sort(list, function(a, b)
+            if a.name ~= b.name then
+                return a.name < b.name;
+            end
+            return a.key < b.key;
+        end);
+        return list;
     end
-    return collections[name]
+    return collections[key]
 end

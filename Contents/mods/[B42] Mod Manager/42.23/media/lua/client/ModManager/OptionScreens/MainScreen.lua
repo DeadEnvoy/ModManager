@@ -36,8 +36,8 @@ Functions.PostHook.Add(MainScreen, "instantiate", function(self)
         local tooltip = nil;
 
         local function refreshCollectionState()
-            local currentName = ModListData.data.collection;
-            local collection = currentName and MAPI.Collections:get(currentName);
+            local currentKey = ModListData.data.collection;
+            local collection = currentKey and MAPI.Collections:get(currentKey);
             local states = CollectionState.getStates(collection, ActiveMods.getById("default"));
             collectionState = states[1];
             pulseColor = collectionState and collectionState.color;
