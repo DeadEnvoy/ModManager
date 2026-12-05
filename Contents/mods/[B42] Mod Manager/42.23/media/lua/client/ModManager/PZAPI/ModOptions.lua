@@ -1,5 +1,8 @@
 require "PZAPI/ModOptions"
 
+local vanilla_load = PZAPI.ModOptions.load;
+local vanilla_save = PZAPI.ModOptions.save;
+
 local fileLoaded = false;
 
 local function applyOptionValue(option, rawValue)
@@ -47,85 +50,47 @@ local function applyOptionValue(option, rawValue)
     end
 end
 
-local function readStoredOptions(otherOptions, applyValues)
-    local file = getModStorage():reader("ModOptions.ini");
-    if file == nil then return end
-    local line = file:readLine();
-    while line ~= nil do
+local function readStoredLines(self)
+    local realDict = self.Dict;
+    self.Dict = {};
+    vanilla_load(self);
+    local storedLines = self.OtherOptions;
+    self.Dict = realDict;
+    return storedLines
+end
+
+local function applyStoredLines(self, storedLines, applyValues)
+    local kept = {};
+    for _, line in ipairs(storedLines) do
         local t = luautils.split(line, "|");
-        if t[1] ~= nil and t[2] ~= nil and t[3] ~= nil then
-            local options = PZAPI.ModOptions.Dict[t[2]];
+        if t[1] ~= nil and t[2] ~= nil and t[3] ~= nil and t[4] ~= nil then
+            local options = self.Dict[t[2]];
             local option = options ~= nil and options.dict[t[3]] or nil;
-            if option ~= nil then
-                if applyValues and option.type == t[1] then
-                    applyOptionValue(option, t[4]);
-                end
-            else
-                table.insert(otherOptions, line);
+            if option == nil then
+                table.insert(kept, line);
+            elseif applyValues and option.type == t[1] then
+                applyOptionValue(option, t[4]);
             end
         else
-            table.insert(otherOptions, line);
+            table.insert(kept, line);
         end
-        line = file:readLine();
     end
-    file:close();
+    return kept
 end
 
 function PZAPI.ModOptions:load()
-    local otherOptions = {};
-    readStoredOptions(otherOptions, true);
-    self.OtherOptions = otherOptions;
+    getModStorage():delete("ModOptions.ini");
+    self.OtherOptions = applyStoredLines(self, readStoredLines(self), true);
     fileLoaded = true;
-end
-
-local function serializeOptionValue(option)
-    if option.type == "multipletickbox" then
-        local data = "";
-        for _, tick in ipairs(option.values) do
-            data = data .. tostring(tick.value) .. " ";
-        end
-        return data
-    elseif option.type == "combobox" then
-        return tostring(option.selected)
-    elseif option.type == "colorpicker" then
-        local color = option.color;
-        return tostring(color.r) .. " " .. tostring(color.g) .. " " .. tostring(color.b) .. " " .. tostring(color.a)
-    elseif option.type == "keybind" then
-        if option.element ~= nil then
-            option.key = option.element.keyCode;
-        end
-        return tostring(tonumber(option.key))
-    end
-    return tostring(option.value)
 end
 
 function PZAPI.ModOptions:save()
     if not fileLoaded then
-        readStoredOptions(self.OtherOptions, false);
+        self.OtherOptions = applyStoredLines(self, readStoredLines(self), false);
         fileLoaded = true;
     end
 
-    local writer = getModStorage():writer("ModOptions.ini");
-    if writer == nil then
-        return
-    end
-    for _, options in ipairs(self.Data) do
-        for _, option in ipairs(options.data) do
-            if option.getValue ~= nil then
-                local data = option.type .. "|" .. options.modOptionsID .. "|" .. option.id .. "|";
-                writer:write(data .. serializeOptionValue(option) .. "\r\n");
-            end
-        end
-    end
-    for _, line in ipairs(self.OtherOptions) do
-        local t = luautils.split(line, "|");
-        local options = t[2] ~= nil and self.Dict[t[2]] or nil;
-        local option = options ~= nil and options.dict[t[3]] or nil;
-        if option == nil or option.type ~= t[1] then
-            writer:write(line);
-        end
-    end
-    writer:close();
+    vanilla_save(self);
 end
 
 function PZAPI.ModOptions.Options:addImage(imagePath, secondParam)

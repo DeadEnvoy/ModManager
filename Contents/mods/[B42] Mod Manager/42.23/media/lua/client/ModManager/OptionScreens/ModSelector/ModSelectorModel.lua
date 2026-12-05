@@ -1,5 +1,8 @@
 require "OptionScreens/ModSelector/ModSelectorModel"
 
+local vanilla_loadModData = ModSelector.Model.loadModDataFromFile;
+local vanilla_saveModData = ModSelector.Model.saveModDataToFile;
+
 local MLOS_sorting = require("OptionScreens/ModSelector/MLOS_sorting");
 local ModListData = require("ModManager/Util/ModListData");
 local ModListUtil = require("ModManager/Util/ModListUtil");
@@ -636,70 +639,44 @@ function ModSelector.Model:indexByDateAdded(modID)
     return -1
 end
 
-function ModSelector.Model:loadModDataFromFile()
-    ---@diagnostic disable-next-line: undefined-field
-    table.wipe(self.presets);
-    ---@diagnostic disable-next-line: undefined-field
-    table.wipe(self.favs);
-
-    local file = getModStorage():reader("pz_modlist_settings.cfg");
-    if file == nil then return end
-    local line = file:readLine();
-    local count = 0;
-    while line ~= nil do
-        if luautils.stringStarts(line, "!fav!") and count == 0 then
-            local sepIndex = string.find(line, ":");
-            local modsString = "";
-            if sepIndex ~= nil then
-                modsString = string.sub(line, sepIndex + 1);
-            end
-            for i, val in ipairs(luautils.split(modsString, ";")) do
-                local modId = val:match("^\\?(.+)") or val;
-                if modId ~= "" then self.favs[modId] = true end
-            end
-        else
-            local sepIndex = string.find(line, ":");
-            local presetName = "";
-            local modsString = "";
-            if sepIndex ~= nil then
-                presetName = string.sub(line, 0, sepIndex - 1);
-                modsString = string.sub(line, sepIndex + 1);
-            end
-            if presetName ~= "" then
-                self.presets[presetName] = {};
-                for i, val in ipairs(luautils.split(modsString, ";")) do
-                    local modId = val:match("^\\?(.+)") or val;
-                    if modId ~= "" then
-                        table.insert(self.presets[presetName], modId);
-                    end
-                end
-            end
+local function packPresets(self)
+    local fake = { presets = {}, mods = {} };
+    for name, ids in pairs(self.presets) do
+        fake.presets[name] = {};
+        for _, id in ipairs(ids) do
+            fake.presets[name][id] = true;
         end
-        count = count + 1;
-        line = file:readLine();
     end
-    file:close();
+    for modId, modData in pairs(self.mods) do
+        if modData.favorite then
+            fake.mods[modId] = { favorite = true };
+        end
+    end
+    return fake
+end
+
+local function unpackPresets(self, fake)
+    for name, ids in pairs(fake.presets) do
+        self.presets[name] = {};
+        for id in pairs(ids) do
+            table.insert(self.presets[name], id);
+        end
+    end
+    for modId in pairs(fake.favs) do
+        self.favs[modId] = true;
+    end
+end
+
+function ModSelector.Model:loadModDataFromFile()
+    getModStorage():delete("pz_modlist_settings.cfg");
+
+    local fake = { presets = {}, favs = {} };
+    vanilla_loadModData(fake);
+    unpackPresets(self, fake);
 end
 
 function ModSelector.Model:saveModDataToFile()
-    local file = getModStorage():writer("pz_modlist_settings.cfg");
-    local modsStrTable = {};
-    for modId, modData in pairs(self.mods) do
-        if modData.favorite then
-            table.insert(modsStrTable, modId);
-            table.insert(modsStrTable, ";");
-        end
-    end
-    file:write("!fav!:" .. table.concat(modsStrTable) .. "\n");
-    for name, data in pairs(self.presets) do
-        modsStrTable = {};
-        for _, id in ipairs(data) do
-            table.insert(modsStrTable, id);
-            table.insert(modsStrTable, ";");
-        end
-        file:write(name .. ":" .. table.concat(modsStrTable) .. "\n");
-    end
-    file:close();
+    vanilla_saveModData(packPresets(self));
 end
 
 function ModSelector.Model:getPresetShareText(name)
