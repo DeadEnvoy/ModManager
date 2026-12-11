@@ -304,6 +304,12 @@ Functions.PostHook.Add(LoadGameScreen, "setSaveGamesList", function(self)
     self:onSearchTextChange();
 end);
 
+Functions.PostHook.Add(LoadGameScreen, "disableBtn", function(self)
+    local sel = self.listbox.items[self.listbox.selected];
+    local missingMaps = sel and sel.item and sel.item.mapsAvailable == false;
+    self.playButton:setTooltip(missingMaps and getText("UI_LoadGameScreen_MissingMap_tooltip") or nil);
+end);
+
 local LoadGameScreen_onDeleteModalClick = LoadGameScreen.onDeleteModalClick;
 function LoadGameScreen:onDeleteModalClick(button)
     local selectedItem = self.listbox.items[self.listbox.selected];
