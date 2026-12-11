@@ -283,9 +283,11 @@ function ModSelector:updateView()
 
     local isSortLocked = self.model:isSortLocked(self.model.currentCollection);
     self.modOrderbtn:setEnable(not isSortLocked);
+    self.modOrderbtn:setTooltip(isSortLocked and getText("UI_modselector_sortLocked_tooltip") or nil);
 
     local needsCollectionSort = isSortLocked and self.model:hasCollectionOrderMismatch(self.model.currentCollection);
     self.acceptButton:setEnable(not needsCollectionSort);
+    self.acceptButton:setTooltip(needsCollectionSort and getText("UI_modselector_restoreCollectionOrder_tooltip", getText("UI_btn_sort_apply")) or nil);
 
     local selectedItem = self.modListPanel.modList:getSelectedModData();
     if self.modInfoPanel and self.modInfoPanel:getIsVisible() then
