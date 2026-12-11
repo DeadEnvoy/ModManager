@@ -560,7 +560,7 @@ function ModSelector.Model:filterMods(category, searchWord, favoriteMode, onlyEn
             show = false;
         end
 
-        if not showHidden and modData.isHidden and searchWord == "" then
+        if not showHidden and modData.isHidden then
             show = false;
         end
 
