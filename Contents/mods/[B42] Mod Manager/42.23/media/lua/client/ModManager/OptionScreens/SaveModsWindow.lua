@@ -1,6 +1,5 @@
 require "ISUI/ISPanelJoypad"
 require "ISUI/ISScrollingListBox"
-require "ISUI/ISToolTip"
 require "ModManager/OptionScreens/MainScreen"
 require "ModManager/OptionScreens/LoadGameScreen"
 require "ModManager/OptionScreens/ModSelector/ModSelector"
@@ -99,8 +98,6 @@ local function computeGates(saveItem)
         syncAllowed = playerMapsOk and noNewMaps,
     }
 end
-
-local latestSaveGate = { blocked = false };
 
 local function restoreMainMenuJoypadFocus(window)
     local joypadData = window.joyfocus or JoypadState.getMainMenuJoypad();
@@ -520,47 +517,48 @@ end
 local original_onMenuItemMouseDownMainMenu = MainScreen.onMenuItemMouseDownMainMenu
 function MainScreen.onMenuItemMouseDownMainMenu(item, x, y)
     if item.internal == "LATESTSAVE" then
-        if latestSaveGate.blocked then
-            return
-        end
         if MainScreen.instance.delay > 0 or MainScreen.instance.tutorialButton or MainScreen.instance.checkSavefileModal then
             return
         end
         local saveItem = getDiffSaveItem(MainScreen.latestSaveGameMode, MainScreen.latestSaveWorld);
         if saveItem then
             openSaveModsWindow(MainScreen.latestSaveGameMode, MainScreen.latestSaveWorld, saveItem, MainScreen.instance);
-            return;
+            return
         end
     end
     original_onMenuItemMouseDownMainMenu(item, x, y);
 end
 
-local function refreshLatestSaveGate()
-    latestSaveGate.blocked = false;
-    if not (MainScreen.latestSaveGameMode and MainScreen.latestSaveWorld) then
-        return
+local function latestSaveHasMissingMaps(gameMode, saveName)
+    if not (gameMode and saveName) or gameMode == "Multiplayer" then
+        return false
     end
-    if MainScreen.latestSaveGameMode == "Multiplayer" then
-        return
-    end
-    local saveItem = getSaveListItem(MainScreen.latestSaveGameMode, MainScreen.latestSaveWorld);
+    local saveItem = getSaveInfo(gameMode .. getFileSeparator() .. saveName);
     if not saveItem or not saveItem.mapName then
-        return
+        return false
     end
     local saveMapDirs = getMapDirs(saveItem.activeMods or ActiveMods.getById("default"));
     for dir in pairs(getSaveMapMap(saveItem)) do
         if not saveMapDirs:contains(dir) then
-            latestSaveGate.blocked = true;
-            return
+            return true
         end
     end
+    return false
 end
+
+Functions.PostHook.Add(MainScreen, "getLatestSave", function(self)
+    if self.inGame or not latestSaveHasMissingMaps(MainScreen.latestSaveGameMode, MainScreen.latestSaveWorld) then
+        return
+    end
+    MainScreen.latestSaveGameMode = nil;
+    MainScreen.latestSaveWorld = nil;
+end);
 
 local original_MainScreen_onKeyRelease = MainScreen.onKeyRelease
 function MainScreen:onKeyRelease(key)
     if SaveModsWindow.instance and SaveModsWindow.instance:isReallyVisible() then
         SaveModsWindow.instance:onKeyRelease(key);
-        return;
+        return
     end
     original_MainScreen_onKeyRelease(self, key);
 end
@@ -569,47 +567,7 @@ local original_displayCheckSavefileModal = MainScreen.displayCheckSavefileModal
 function MainScreen.displayCheckSavefileModal(text, fatal, activeMods, ...)
     if not fatal and activeMods and #MainScreen.getMissingMods(activeMods) > 0 then
         MainScreen.onCheckSavefileModalClick(nil, { internal = "YES" });
-        return;
+        return
     end
     original_displayCheckSavefileModal(text, fatal, activeMods, ...);
 end
-
-Functions.PostHook.Add(MainScreen, "instantiate", function(self)
-    if self.inGame or not self.latestSaveOption then
-        return
-    end
-
-    refreshLatestSaveGate();
-
-    local tooltip = nil;
-    self.latestSaveOption.prerender = function(label)
-        label.a = latestSaveGate.blocked and 0.5 or 1;
-        MainScreen.prerenderBottomPanelLabel(label);
-
-        local shouldShowTooltip = latestSaveGate.blocked and (label:isMouseOver() or label.joypadFocused)
-        if shouldShowTooltip then
-            if not tooltip then
-                tooltip = ISToolTip:new()
-                tooltip:initialise()
-                tooltip:setOwner(label)
-                tooltip:setVisible(false)
-                tooltip:setAlwaysOnTop(true)
-                tooltip.followMouse = true;
-                tooltip.description = getText("UI_mainscreen_continueMissingMap_tooltip");
-            end
-            if not tooltip:getIsVisible() then
-                tooltip:addToUIManager()
-                tooltip:setVisible(true)
-            end
-        elseif tooltip and tooltip:getIsVisible() then
-            tooltip:setVisible(false)
-            tooltip:removeFromUIManager()
-        end
-    end
-
-    Functions.PostHook.Add(self.bottomPanel, "setVisible", function(panel, visible)
-        if visible then
-            refreshLatestSaveGate();
-        end
-    end);
-end);
