@@ -231,6 +231,10 @@ Functions.PostHook.Add(LoadGameScreen, "create", function(self)
         end
         panel.saveFolder = newDir;
 
+        if MainScreen.latestSaveGameMode == gameMode and MainScreen.latestSaveWorld == oldName then
+            MainScreen.latestSaveWorld = newName;
+        end
+
         if LoadGameScreen.favorites[oldDir] then
             LoadGameScreen.favorites[oldDir] = nil;
             LoadGameScreen.favorites[newDir] = true;
@@ -322,6 +326,13 @@ function LoadGameScreen:onDeleteModalClick(button)
 
     local dir = selectedItem.text;
     self.listCache[dir] = nil;
+
+    local latestSaveDeleted = MainScreen.latestSaveGameMode == selectedItem.item.gameMode and MainScreen.latestSaveWorld == selectedItem.item.saveName;
+    if latestSaveDeleted then
+        MainScreen.latestSaveGameMode = nil;
+        MainScreen.latestSaveWorld = nil;
+        MainScreen.instance.latestSaveOption:setVisible(false);
+    end
 
     triggerEvent("OnDeleteSave", selectedItem.item.gameMode, selectedItem.item.saveName);
 
