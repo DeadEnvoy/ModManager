@@ -4,6 +4,50 @@ Functions = {};
 --   registry[tbl][key] = { orig, pre = {...}, post = {...}, dispatcher }
 local registry = setmetatable({}, { __mode = "k" });
 
+local function describeTable(tbl)
+    if type(tbl) == "table" then
+        for name, value in pairs(_G) do
+            if value == tbl then return name; end
+        end
+    end
+    return tostring(tbl);
+end
+
+local modDirs;
+local function describeMod(hook)
+    local ok, filename = pcall(getFilenameOfClosure, hook);
+    if not ok or type(filename) ~= "string" then return "unknown"; end
+    filename = string.gsub(filename, "\\", "/");
+    if not modDirs then
+        modDirs = {};
+        local ids = getActivatedMods();
+        for i = 0, ids:size() - 1 do
+            local mod = getModInfoByID(ids:get(i));
+            local dir = mod and mod:getDir();
+            if dir then
+                local label = mod:getName();
+                if not label or label == "" then label = mod:getId(); end
+                modDirs[#modDirs + 1] = { dir = string.gsub(dir, "\\", "/"), label = label };
+            end
+        end
+        table.sort(modDirs, function(a, b) return #a.dir > #b.dir; end);
+    end
+    for i = 1, #modDirs do
+        local entry = modDirs[i];
+        if string.sub(filename, 1, #entry.dir) == entry.dir then
+            return entry.label;
+        end
+    end
+    return "Vanilla";
+end
+
+local function error(kind, tbl, key, hook)
+    DebugType.Lua:error(
+        "Functions (ZLib) -> the %s-hook on %s.%s failed ((MOD:%s))",
+        kind, describeTable(tbl), tostring(key), describeMod(hook)
+    );
+end
+
 -- Get or create the hook entry for (tbl, key), capturing the current value and
 -- installing the dispatcher into tbl[key].
 local function getEntry(tbl, key)
@@ -19,8 +63,9 @@ local function getEntry(tbl, key)
     perTable[key] = entry;
 
     -- Dispatcher: pre-hooks, then the original, then post-hooks. Hooks run under
-    -- pcall and their errors vanish silently; the original is called without
-    -- pcall, so its errors surface exactly as they would without hooks.
+    -- pcall so a broken hook cannot prevent the original from running; a failing
+    -- hook is reported by error. The original is called without pcall, so its
+    -- errors surface exactly as they would without hooks.
     local dispatcher = function(...)
         local results;
 
@@ -29,7 +74,9 @@ local function getEntry(tbl, key)
             ---@diagnostic disable-next-line: deprecated
             local snapshot = { unpack(entry.pre) };
             for i = 1, #snapshot do
-                pcall(snapshot[i], ...);
+                if not pcall(snapshot[i], ...) then
+                    error("pre", tbl, key, snapshot[i]);
+                end
             end
         end
 
@@ -41,7 +88,9 @@ local function getEntry(tbl, key)
             ---@diagnostic disable-next-line: deprecated
             local snapshot = { unpack(entry.post) };
             for i = 1, #snapshot do
-                pcall(snapshot[i], ...);
+                if not pcall(snapshot[i], ...) then
+                    error("post", tbl, key, snapshot[i]);
+                end
             end
         end
 
