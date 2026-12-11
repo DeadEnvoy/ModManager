@@ -1,5 +1,7 @@
+local ModListData = require("ModManager/Util/ModListData");
 local ModListUtil = require("ModManager/Util/ModListUtil");
 local ModOrderRules = require("ModManager/Util/ModOrderRules");
+local RestartChecker = require("ModManager/System/RestartChecker");
 
 local MODS_TOOLTIP_LIMIT = 8;
 
@@ -145,6 +147,32 @@ function CollectionState.getTooltip(states, showShortcut)
     table.insert(lines, formatActionHint(action, showShortcut));
 
     return table.concat(lines, "\n")
+end
+
+function CollectionState.getActiveCollection()
+    local currentKey = ModListData.data.collection;
+    return currentKey and MAPI.Collections:get(currentKey)
+end
+
+function CollectionState.applyCollectionOrder(collection, activeMods)
+    local resolved = ModOrderRules.resolve(collection, { activeMods = activeMods });
+    local sortedModIDs = ModSelector.Model:getCollectionFinalOrder(collection, resolved.list);
+
+    local modArray = activeMods:getMods();
+    modArray:clear();
+    for _, modId in ipairs(sortedModIDs) do
+        modArray:add(modId);
+    end
+end
+
+function CollectionState.applyWithSorting(collection)
+    local defaultMods = ActiveMods.getById("default");
+    CollectionState.applyCollectionOrder(collection, defaultMods);
+
+    ActiveMods.getById("currentGame"):copyFrom(defaultMods);
+
+    saveModsFile();
+    RestartChecker:ResetLua("default", "modsChanged");
 end
 
 return CollectionState

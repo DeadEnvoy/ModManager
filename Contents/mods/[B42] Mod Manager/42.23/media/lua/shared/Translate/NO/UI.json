@@ -115,6 +115,8 @@
     "UI_modselector_missingCollectionLink": "samlingssiden",
     "UI_mainscreen_updateAvailable_tooltip": "Samlingsoppdatering tilgjengelig:",
     "UI_mainscreen_hiddenMissingCount_tooltip": "%1 flere skjult.",
+    "UI_mainscreen_collectionDetected_dialog": "Ny samling oppdaget!\n%1\n\nBruke den nå (%2 %3 %4)?",
+    "UI_mainscreen_collectionApply_overlay": "Bruker samlingen...",
     "UI_mainscreen_openCollectionPage_tooltip": "Åpne samlingssiden.",
     "UI_mainscreen_modsNotEnabled_tooltip": "Nødvendige samlingsmodifikasjoner er deaktivert:",
     "UI_mainscreen_applyCollectionMods_tooltip": "Bruk modifikasjonssettet.",

@@ -2,31 +2,11 @@ require "OptionScreens/MainScreen"
 require "ModManager/OptionScreens/ModOptionsScreen"
 require "ModManager/OptionScreens/ModSelector/ModSelectorModel"
 
-local ModListData = require("ModManager/Util/ModListData");
-local ModOrderRules = require("ModManager/Util/ModOrderRules");
 local CollectionState = require("ModManager/System/CollectionState");
-local RestartChecker = require("ModManager/System/RestartChecker");
 
 local PULSE_PERIOD_MS = CollectionState.PULSE_PERIOD_MS;
 local PULSE_ALPHA_MIN = CollectionState.PULSE_ALPHA_MIN;
 local PULSE_ALPHA_SPAN = CollectionState.PULSE_ALPHA_SPAN;
-
-local function applyCollectionWithSorting(collection)
-    local defaultMods = ActiveMods.getById("default");
-    local resolved = ModOrderRules.resolve(collection, { activeMods = defaultMods });
-    local sortedModIDs = ModSelector.Model:getCollectionFinalOrder(collection, resolved.list);
-
-    local modArray = defaultMods:getMods();
-    modArray:clear();
-    for _, modId in ipairs(sortedModIDs) do
-        modArray:add(modId);
-    end
-
-    ActiveMods.getById("currentGame"):copyFrom(defaultMods);
-
-    saveModsFile();
-    RestartChecker:ResetLua("default", "modsChanged");
-end
 
 Functions.PostHook.Add(MainScreen, "instantiate", function(self)
     if not self.inGame and self.modsOption then
@@ -36,8 +16,7 @@ Functions.PostHook.Add(MainScreen, "instantiate", function(self)
         local tooltip = nil;
 
         local function refreshCollectionState()
-            local currentKey = ModListData.data.collection;
-            local collection = currentKey and MAPI.Collections:get(currentKey);
+            local collection = CollectionState.getActiveCollection();
             local states = CollectionState.getStates(collection, ActiveMods.getById("default"));
             collectionState = states[1];
             pulseColor = collectionState and collectionState.color;
@@ -71,7 +50,7 @@ Functions.PostHook.Add(MainScreen, "instantiate", function(self)
                 if collectionState.missingMods then
                     activateSteamOverlayToWorkshopItem(collectionState.collection.workshopID);
                 else
-                    applyCollectionWithSorting(collectionState.collection);
+                    CollectionState.applyWithSorting(collectionState.collection);
                 end
                 return
             end

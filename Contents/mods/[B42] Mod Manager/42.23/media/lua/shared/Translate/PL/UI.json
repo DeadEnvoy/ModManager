@@ -115,6 +115,8 @@
     "UI_modselector_missingCollectionLink": "kolekcji",
     "UI_mainscreen_updateAvailable_tooltip": "Dostępna aktualizacja kolekcji:",
     "UI_mainscreen_hiddenMissingCount_tooltip": "Ukryto jeszcze %1.",
+    "UI_mainscreen_collectionDetected_dialog": "Wykryto nową kolekcję!\n%1\n\nZastosować ją teraz (%2 %3 %4)?",
+    "UI_mainscreen_collectionApply_overlay": "Stosowanie kolekcji...",
     "UI_mainscreen_openCollectionPage_tooltip": "Przejdź do strony kolekcji.",
     "UI_mainscreen_modsNotEnabled_tooltip": "Wymagane mody z kolekcji są wyłączone:",
     "UI_mainscreen_applyCollectionMods_tooltip": "Zastosuj zestaw modów.",

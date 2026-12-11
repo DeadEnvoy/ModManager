@@ -115,6 +115,8 @@
     "UI_modselector_missingCollectionLink": "gyűjtemény oldalán",
     "UI_mainscreen_updateAvailable_tooltip": "Gyűjteményfrissítés érhető el:",
     "UI_mainscreen_hiddenMissingCount_tooltip": "További %1 elrejtve.",
+    "UI_mainscreen_collectionDetected_dialog": "Új kollekció észlelve!\n%1\n\nAlkalmazza most (%2 %3 %4)?",
+    "UI_mainscreen_collectionApply_overlay": "Kollekció alkalmazása...",
     "UI_mainscreen_openCollectionPage_tooltip": "Gyűjtemény oldalának megnyitása.",
     "UI_mainscreen_modsNotEnabled_tooltip": "A gyűjtemény kötelező modjai ki vannak kapcsolva:",
     "UI_mainscreen_applyCollectionMods_tooltip": "Modkészlet alkalmazása.",

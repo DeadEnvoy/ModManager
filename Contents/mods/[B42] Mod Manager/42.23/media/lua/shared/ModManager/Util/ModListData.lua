@@ -47,6 +47,24 @@ local stores = {
             table.insert(entryContent, "        },\r\n");
         end,
     },
+    collections = {
+        filename = "Misc/Collections.txt",
+        getMods = function() return ModListData.collectionsData end,
+        writeEntry = function(entryContent, ownerModID, collections)
+            table.insert(entryContent, "        [" .. quoteStr(ownerModID) .. "] = {\r\n");
+            local names = {};
+            for name in pairs(collections) do
+                table.insert(names, name);
+            end
+            table.sort(names);
+            for _, name in ipairs(names) do
+                table.insert(entryContent, "            [" .. quoteStr(name) .. "] = {\r\n");
+                table.insert(entryContent, "                seen = " .. tostring(collections[name].seen or false) .. ",\r\n");
+                table.insert(entryContent, "            },\r\n");
+            end
+            table.insert(entryContent, "        },\r\n");
+        end,
+    },
     errors = {
         filename = "Misc/Errors.txt",
         getMods = function() return ModListData.errorsData end,
@@ -296,7 +314,7 @@ end
 function ModListData:save(storeName)
     if storeName == nil then
         local allWritten = true;
-        for _, name in ipairs({ "workshop", "alerts", "errors", "prefs" }) do
+        for _, name in ipairs({ "workshop", "alerts", "collections", "errors", "prefs" }) do
             if not self:save(name) then
                 allWritten = false;
             end
@@ -334,6 +352,9 @@ function ModListData:load()
     local alertsData = readStore("alerts");
     self.alertsData = (alertsData and type(alertsData.mods) == "table") and alertsData.mods or (prefsData and type(prefsData.alerts) == "table") and prefsData.alerts or {};
 
+    local collectionsData = readStore("collections");
+    self.collectionsData = (collectionsData and type(collectionsData.mods) == "table") and collectionsData.mods or {};
+
     self.data.version = self.data.version or 1;
     self.data.mods = self.data.mods or {};
 
@@ -348,6 +369,19 @@ function ModListData:load()
         if type(alertData) ~= "table" then
             self.alertsData[modID] = nil;
             changed = true;
+        end
+    end
+    for ownerModID, collections in pairs(self.collectionsData) do
+        if type(collections) ~= "table" then
+            self.collectionsData[ownerModID] = nil;
+            changed = true;
+        else
+            for name, entry in pairs(collections) do
+                if type(entry) ~= "table" then
+                    collections[name] = nil;
+                    changed = true;
+                end
+            end
         end
     end
 
@@ -369,6 +403,7 @@ function ModListData:load()
             self.alertsData[modID] = nil;
             self.workshopData[modID] = nil;
             self.errorsData[modID] = nil;
+            self.collectionsData[modID] = nil;
             changed = true;
         end
     end

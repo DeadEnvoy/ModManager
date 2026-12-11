@@ -115,6 +115,8 @@
     "UI_modselector_missingCollectionLink": "koleksiyon sayfasından",
     "UI_mainscreen_updateAvailable_tooltip": "Koleksiyon güncellemesi mevcut:",
     "UI_mainscreen_hiddenMissingCount_tooltip": "%1 tane daha gizlendi.",
+    "UI_mainscreen_collectionDetected_dialog": "Yeni koleksiyon algılandı!\n%1\n\nŞimdi uygulansın mı (%2 %3 %4)?",
+    "UI_mainscreen_collectionApply_overlay": "Koleksiyon uygulanıyor...",
     "UI_mainscreen_openCollectionPage_tooltip": "Koleksiyon sayfasını aç.",
     "UI_mainscreen_modsNotEnabled_tooltip": "Koleksiyonun zorunlu modları devre dışı bırakılmış:",
     "UI_mainscreen_applyCollectionMods_tooltip": "Mod setini uygula.",

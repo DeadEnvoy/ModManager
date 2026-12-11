@@ -115,6 +115,8 @@
     "UI_modselector_missingCollectionLink": "коллекции",
     "UI_mainscreen_updateAvailable_tooltip": "Доступно обновление коллекции:",
     "UI_mainscreen_hiddenMissingCount_tooltip": "Скрыто ещё %1.",
+    "UI_mainscreen_collectionDetected_dialog": "Обнаружена новая коллекция!\n%1\n\nПрименить её сейчас (%2 %3 %4)?",
+    "UI_mainscreen_collectionApply_overlay": "Применение коллекции...",
     "UI_mainscreen_openCollectionPage_tooltip": "Перейти на страницу коллекции.",
     "UI_mainscreen_modsNotEnabled_tooltip": "В коллекции отключены обязательные моды:",
     "UI_mainscreen_applyCollectionMods_tooltip": "Применить набор модификаций.",

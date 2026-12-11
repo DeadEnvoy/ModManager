@@ -115,6 +115,8 @@
     "UI_modselector_missingCollectionLink": "合集页面",
     "UI_mainscreen_updateAvailable_tooltip": "合集有可用更新：",
     "UI_mainscreen_hiddenMissingCount_tooltip": "已隐藏另外 %1 个。",
+    "UI_mainscreen_collectionDetected_dialog": "检测到新合集！\n%1\n\n是否立即应用 (%2 %3 %4)？",
+    "UI_mainscreen_collectionApply_overlay": "正在应用合集...",
     "UI_mainscreen_openCollectionPage_tooltip": "打开合集页面。",
     "UI_mainscreen_modsNotEnabled_tooltip": "合集中的必需模组已禁用：",
     "UI_mainscreen_applyCollectionMods_tooltip": "应用模组集。",

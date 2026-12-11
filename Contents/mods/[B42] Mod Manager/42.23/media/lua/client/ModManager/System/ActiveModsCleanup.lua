@@ -1,43 +1,9 @@
 if isClient() then return end
 
-require "ISUI/ISPanel"
+require "ModManager/ISUI/ResetOverlay"
 
 local ModListUtil = require("ModManager/Util/ModListUtil");
 local RestartChecker = require("ModManager/System/RestartChecker");
-
-local CleanupOverlay = ISPanel:derive("CleanupOverlay");
-
-function CleanupOverlay:prerender()
-    self:drawRect(0, 0, self.width, self.height, self.backgroundColor.a, self.backgroundColor.r, self.backgroundColor.g, self.backgroundColor.b);
-end
-
-function CleanupOverlay:render()
-    local text = getText("UI_mods_cleanup_conflicts");
-    local stringWidth = getTextManager():MeasureStringX(UIFont.Small, text);
-    local textHeight = getTextManager():MeasureStringY(UIFont.Small, text);
-
-    local boxWidth = stringWidth + 40;
-    local boxHeight = textHeight + 40;
-    local boxX = (self.width - boxWidth) / 2;
-    local boxY = (self.height - boxHeight) / 2;
-
-    self:drawRect(boxX, boxY, boxWidth, boxHeight, 1.0, 0, 0, 0);
-    self:drawRectBorder(boxX, boxY, boxWidth, boxHeight, self.borderColor.a, self.borderColor.r, self.borderColor.g, self.borderColor.b);
-
-    self:drawText(text, (self.width - stringWidth) / 2, (self.height - textHeight) / 2, 1.0, 1.0, 1.0, 1.0, UIFont.Small);
-end
-
-function CleanupOverlay:new()
-    local o = ISPanel:new(0, 0, getCore():getScreenWidth(), getCore():getScreenHeight());
-    setmetatable(o, self);
-    self.__index = self;
-    o.background = false;
-    o.backgroundColor = {r = 0, g = 0, b = 0, a = 0.5};
-    o.borderColor = {r = 0.4, g = 0.4, b = 0.4, a = 1.0};
-    o.anchorRight = true;
-    o.anchorBottom = true;
-    return o
-end
 
 local function showOverlay()
     UIManager.clearArrays();
@@ -45,7 +11,7 @@ local function showOverlay()
         MainScreen.instance:setVisible(false);
     end
 
-    local overlay = CleanupOverlay:new();
+    local overlay = ResetOverlay:new("UI_mods_cleanup_conflicts");
     overlay:initialise();
     overlay:addToUIManager();
 end

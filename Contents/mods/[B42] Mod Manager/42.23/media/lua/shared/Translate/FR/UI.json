@@ -115,6 +115,8 @@
     "UI_modselector_missingCollectionLink": "collection",
     "UI_mainscreen_updateAvailable_tooltip": "Mise à jour de la collection disponible :",
     "UI_mainscreen_hiddenMissingCount_tooltip": "%1 de plus masqués.",
+    "UI_mainscreen_collectionDetected_dialog": "Nouvelle collection détectée !\n%1\n\nL'appliquer maintenant (%2 %3 %4) ?",
+    "UI_mainscreen_collectionApply_overlay": "Application de la collection...",
     "UI_mainscreen_openCollectionPage_tooltip": "Ouvrir la page de la collection.",
     "UI_mainscreen_modsNotEnabled_tooltip": "Des mods requis de la collection sont désactivés :",
     "UI_mainscreen_applyCollectionMods_tooltip": "Appliquer l'ensemble de mods.",

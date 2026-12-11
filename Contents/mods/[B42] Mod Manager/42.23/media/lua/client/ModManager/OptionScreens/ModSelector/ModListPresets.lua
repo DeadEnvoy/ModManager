@@ -762,8 +762,7 @@ Functions.PostHook.Add(ModSelector.Model, "reloadMods", function(self)
         return
     end
 
-    local currentKey = ModListData.data.collection;
-    local collection = currentKey and MAPI.Collections:get(currentKey);
+    local collection = CollectionState.getActiveCollection();
 
     self:setCollection(collection);
     panel:setPresetButtonsVisible(collection == nil);
