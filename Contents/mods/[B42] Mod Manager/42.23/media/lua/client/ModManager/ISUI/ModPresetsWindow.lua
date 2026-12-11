@@ -4,7 +4,7 @@ require "ISUI/ISModalDialog"
 require "ISUI/ISTabPanel"
 require "ISUI/ISTextEntryBox"
 
-require "ModManager/ModPresets/ModPresetsShare"
+require "ModManager/ISUI/ModShareWindow"
 
 ModPresetsWindow = ISPanelJoypad:derive("ModPresetsWindow");
 
@@ -689,7 +689,7 @@ function ModPresetsWindow:onOptionMouseDown(button)
             local x = (screenW - width) / 2;
             local y = (screenH - height) / 2;
 
-            local window = ModPresetsShare:new(x, y, width, height, self.model, self.selectedPresetName, self.selectedPresetData);
+            local window = ModShareWindow:new(x, y, width, height, self.model, self.selectedPresetName, self.selectedPresetData);
             window:initialise();
             window:instantiate();
             window:addToUIManager();

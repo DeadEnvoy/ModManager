@@ -3,7 +3,7 @@ require "ISUI/ISTextEntryBox"
 require "ISUI/ISLabel"
 require "ISUI/ISButton"
 
-ModPresetsShare = ISPanelJoypad:derive("ModPresetsShare");
+ModShareWindow = ISPanelJoypad:derive("ModShareWindow");
 
 local FONT_HGT_SMALL = getTextManager():getFontHeight(UIFont.Small);
 local FONT_HGT_MEDIUM = getTextManager():getFontHeight(UIFont.Medium);
@@ -11,12 +11,12 @@ local UI_BORDER_SPACING = 10;
 local BUTTON_HGT = FONT_HGT_SMALL + 6;
 local ENTRY_HGT = BUTTON_HGT;
 
-function ModPresetsShare:initialise()
+function ModShareWindow:initialise()
     ISPanelJoypad.initialise(self);
     self:createChildren();
 end
 
-function ModPresetsShare:createChildren()
+function ModShareWindow:createChildren()
     local y = UI_BORDER_SPACING * 4;
     local btnWid = math.max(80, self.width * 0.15);
 
@@ -83,7 +83,7 @@ function ModPresetsShare:createChildren()
     Events.OnResolutionChange.Add(self.onResolutionChangeEvent);
 end
 
-function ModPresetsShare:createRow(title, content, y)
+function ModShareWindow:createRow(title, content, y)
     local label = ISLabel:new(UI_BORDER_SPACING, y, FONT_HGT_MEDIUM, title, 1, 1, 1, 1, UIFont.Medium, true);
     label:initialise();
     label:instantiate();
@@ -111,13 +111,13 @@ function ModPresetsShare:createRow(title, content, y)
     return y + ENTRY_HGT
 end
 
-function ModPresetsShare:onCopy(button)
+function ModShareWindow:onCopy(button)
     if button.internal then
         Clipboard.setClipboard(button.internal);
     end
 end
 
-function ModPresetsShare:onClose()
+function ModShareWindow:onClose()
     if self.onResolutionChange then
         Events.OnResolutionChange.Remove(self.onResolutionChange);
         self.onResolutionChange = nil;
@@ -136,27 +136,27 @@ function ModPresetsShare:onClose()
     end
 end
 
-function ModPresetsShare:onResolutionChange(oldw, oldh, neww, newh)
+function ModShareWindow:onResolutionChange(oldw, oldh, neww, newh)
     self:setX((neww - self.width) / 2);
     self:setY((newh - self.height) / 2);
 end
 
-function ModPresetsShare:prerender()
+function ModShareWindow:prerender()
     self:drawRect(0, 0, self.width, self.height, self.backgroundColor.a, self.backgroundColor.r, self.backgroundColor.g, self.backgroundColor.b);
     self:drawRectBorder(0, 0, self.width, self.height, self.borderColor.a, self.borderColor.r, self.borderColor.g, self.borderColor.b);
     self:drawTextCentre(getText("UI_btn_share") .. ": " .. self.presetName, self.width / 2, UI_BORDER_SPACING + 1, 1, 1, 1, 1, UIFont.Medium);
 end
 
-function ModPresetsShare:render()
+function ModShareWindow:render()
     ISPanelJoypad.render(self);
 end
 
-function ModPresetsShare:onGainJoypadFocus(joypadData)
+function ModShareWindow:onGainJoypadFocus(joypadData)
     ISPanelJoypad.onGainJoypadFocus(self, joypadData);
     self:setISButtonForB(self.closeButton);
 end
 
-function ModPresetsShare:new(x, y, width, height, model, presetName, presetData)
+function ModShareWindow:new(x, y, width, height, model, presetName, presetData)
     local o = ISPanelJoypad:new(x, y, width, height);
     setmetatable(o, self)
     self.__index = self

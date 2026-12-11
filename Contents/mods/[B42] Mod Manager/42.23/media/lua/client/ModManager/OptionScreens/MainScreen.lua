@@ -1,5 +1,5 @@
 require "OptionScreens/MainScreen"
-require "ModManager/ModOptions/ModOptionsScreen"
+require "ModManager/OptionScreens/ModOptionsScreen"
 require "ModManager/OptionScreens/ModSelector/ModSelectorModel"
 
 local ModListData = require("ModManager/Util/ModListData");

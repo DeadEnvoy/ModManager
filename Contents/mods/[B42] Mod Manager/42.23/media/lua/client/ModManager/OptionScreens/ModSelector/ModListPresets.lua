@@ -1,7 +1,7 @@
 require "ISUI/ISPanelJoypad"
 require "ISUI/ISComboBox"
 
-require "ModManager/ModPresets/ModPresetsWindow"
+require "ModManager/ISUI/ModPresetsWindow"
 require "ModManager/OptionScreens/ModSelector/ModSelectorModel"
 
 local ModListData = require("ModManager/Util/ModListData");
@@ -569,7 +569,7 @@ function ModListPresets:onPresetButton(button)
         local x = (screenW - width) / 2;
         local y = (screenH - height) / 2;
 
-        local window = ModPresetsShare:new(x, y, width, height, self.model, "ActiveMods", data);
+        local window = ModShareWindow:new(x, y, width, height, self.model, "ActiveMods", data);
         window:initialise();
         window:instantiate();
         window:addToUIManager();
