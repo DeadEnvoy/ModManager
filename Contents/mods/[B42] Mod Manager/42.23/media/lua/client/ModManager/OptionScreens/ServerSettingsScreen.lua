@@ -140,6 +140,113 @@ local function ensureLotsForMap(mapsPanel, mapFolder, insertBeforeIndex, modsStr
     return insertBeforeIndex
 end
 
+local SNAPSHOT_FILE = "ServerSettingsSession.cfg";
+
+local function writeSessionSnapshot(settings)
+    local writer = getModStorage():writer(SNAPSHOT_FILE);
+    if not writer then
+        return false
+    end
+
+    writer:write("profile=" .. settings:getName() .. "\n");
+    writer:write("[ini]\n");
+    local serverOptions = settings:getServerOptions();
+    for i = 1, serverOptions:getNumOptions() do
+        local option = serverOptions:getOptionByIndex(i - 1);
+        writer:write(option:getName() .. "=" .. option:getValueAsString() .. "\n");
+    end
+    writer:write("[sandbox]\n");
+    local sandboxOptions = settings:getSandboxOptions();
+    for i = 1, sandboxOptions:getNumOptions() do
+        local option = sandboxOptions:getOptionByIndex(i - 1);
+        writer:write(option:getName() .. "=" .. option:getValueAsString() .. "\n");
+    end
+    writer:write("[spawnRegions]\n");
+    for i = 1, settings:getNumSpawnRegions() do
+        writer:write(settings:getSpawnRegionName(i - 1) .. "\n");
+        writer:write(settings:getSpawnRegionFile(i - 1) .. "\n");
+    end
+    writer:close();
+    return true
+end
+
+local function readSessionSnapshot()
+    local reader = getModStorage():reader(SNAPSHOT_FILE);
+    if not reader then
+        return nil
+    end
+
+    local snapshot = { profile = nil, ini = {}, sandbox = {}, spawnRegions = {} };
+    local section = nil;
+    local regionName = nil;
+    local line = reader:readLine();
+    while line do
+        if line == "[ini]" then
+            section = "ini";
+        elseif line == "[sandbox]" then
+            section = "sandbox";
+        elseif line == "[spawnRegions]" then
+            section = "spawnRegions";
+        elseif line:sub(1, 8) == "profile=" then
+            snapshot.profile = line:sub(9);
+        elseif section == "spawnRegions" then
+            if regionName == nil then
+                regionName = line;
+            else
+                table.insert(snapshot.spawnRegions, { name = regionName, file = line });
+                regionName = nil;
+            end
+        elseif section and line:find("=", 1, true) then
+            local name, value = line:match("^([^=]+)=(.*)$");
+            if name then
+                table.insert(snapshot[section], { name = name, value = value });
+            end
+        end
+        line = reader:readLine();
+    end
+    reader:close();
+    return snapshot
+end
+
+local function applySessionSnapshot(settings, snapshot)
+    if snapshot.profile ~= settings:getName() then
+        return
+    end
+
+    local serverOptions = settings:getServerOptions();
+    for _, entry in ipairs(snapshot.ini) do
+        local option = serverOptions:getOptionByName(entry.name);
+        if option then
+            option:parse(entry.value);
+        end
+    end
+
+    local sandboxOptions = settings:getSandboxOptions();
+    for _, entry in ipairs(snapshot.sandbox) do
+        local option = sandboxOptions:getOptionByName(entry.name);
+        if option then
+            option:parse(entry.value);
+        end
+    end
+
+    settings:clearSpawnRegions();
+    for _, region in ipairs(snapshot.spawnRegions) do
+        settings:addSpawnRegion(region.name, region.file);
+    end
+end
+
+local function consumeSessionSnapshot()
+    local snapshot = readSessionSnapshot();
+    if snapshot then
+        getModStorage():delete(SNAPSHOT_FILE);
+    end
+    return snapshot
+end
+
+Events.OnLoadSoundBanks.Add(function()
+    getModStorage():delete(SNAPSHOT_FILE);
+end);
+
 local function updateServerSettingsMods(settings, modIDList)
     local addModIDs = {};
     local addWorkshopIDs = {};
@@ -376,7 +483,7 @@ local function onModsPanelButtonChoose(self)
 
         local reason = "ServerSettingsChange" .. "=" .. settings:getName();
         if ActiveMods.requiresResetLua(activeMods) then
-            settings:saveFiles();
+            writeSessionSnapshot(settings);
             getCore():ResetLua("serversettings", reason);
             return;
         end
@@ -1661,6 +1768,14 @@ Functions.PostHook.Add(ServerSettingsScreen, "onResetLua", function(self, reason
         return;
     end
 
+    pcall(function()
+        local snapshot = consumeSessionSnapshot();
+        if snapshot and snapshot.profile == pageEdit.settings:getName() then
+            applySessionSnapshot(pageEdit.settings, snapshot);
+            pageEdit:aboutToShow();
+        end
+    end);
+
     local modsPanel = nil;
     for _, panel in ipairs(pageEdit.customui) do
         if panel.Type == "ServerSettingsScreenModsPanel" then
@@ -1735,9 +1850,6 @@ Events.OnMainMenuEnter.Add(function()
     chooseModsWindow.buttonAccept:setOnClick(chooseModsWindow.onButtonNext, chooseModsWindow);
 
     pageEdit.onButtonCancel = function(self)
-        if not serverFileExists(self.settings:getName() .. "_SandboxVars.lua") and not self.quickSetupMode then
-            self.settings:saveFiles();
-        end
         self:setVisible(false);
         self.parent.initialSelectedSettings = self.settings:getName();
         self.parent.pageStart:aboutToShow();
