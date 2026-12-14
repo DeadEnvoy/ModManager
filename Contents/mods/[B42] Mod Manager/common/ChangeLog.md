@@ -1,4 +1,25 @@
 
+# 1.7.4
+**UI**
+- The "CONTINUE" button is now hidden instead of disabled when a save cannot be loaded.
+- When a new collection is detected, a corresponding notification is shown if no other collection is assigned.
+- If the mod load order of a collection is violated (`autoSort = false`), hovering over the "MOD ORDER" & "ACCEPT" buttons now shows a tooltip.
+- Hidden mods are no longer shown by the search unless the corresponding filter is enabled.
+- The disabled "PLAY" button now shows a tooltip when a save cannot be loaded.
+
+**FIXES**
+- Fixed a vanilla bug where deleting a renamed save attempted to delete it by its old name.
+- Fixed a vanilla bug where, with an active search filter, deleting the last save matching the filter made the game believe there were no saves left and start the new game creation process, making the saves window impossible to reopen.
+- Fixed a vanilla bug where deleting or renaming a save did not update the "CONTINUE" button, leaving it pointing at a save that no longer existed.
+
+**MODDING**
+- Collection registration moved from a Lua API call to a `workshop/collections/<collectionId>.ini` file shipped inside the mod: a collection is detected as soon as its mod is subscribed, without enabling it.
+
+**TECHNICAL**
+- The quick server profile editing mode have been restored.
+- When the server sandbox options list is rebuilt, the profile is no longer saved automatically: its values are restored from memory instead.
+- When an error occurs in a mod that uses `Functions` (ZLib), additional logging is now printed.
+
 # 1.7.3
 **TECHNICAL**
 - Restoration of the standard storage directory for mod options and presets.
