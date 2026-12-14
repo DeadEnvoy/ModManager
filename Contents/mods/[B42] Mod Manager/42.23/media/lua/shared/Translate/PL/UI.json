@@ -113,9 +113,13 @@
     "UI_ServerSettings_ButtonEditAdvanced_tooltip": "Edycja wszystkich ustawień serwera bez ograniczeń.\n\nWymaga: Zresetuj Lua.",
     "UI_modselector_missingCollectionMod": "Zasubskrybuj mod na stronie {link}.",
     "UI_modselector_missingCollectionLink": "kolekcji",
+    "UI_modselector_modNotInstalled": "Ten mod nie jest zainstalowany.",
     "UI_mainscreen_updateAvailable_tooltip": "Dostępna aktualizacja kolekcji:",
     "UI_mainscreen_hiddenMissingCount_tooltip": "Ukryto jeszcze %1.",
-    "UI_mainscreen_collectionDetected_dialog": "Wykryto nową kolekcję!\n%1\n\nZastosować ją teraz (%2 %3 %4)?",
+    "UI_mainscreen_collectionDetected_dialog": "Wykryto nową kolekcję!\n%1 (%2)\n\nZastosować ją teraz (%3 %4 %5)?",
+    "UI_mainscreen_collectionModsCount_one": "%1 mod",
+    "UI_mainscreen_collectionModsCount_few": "%1 mody",
+    "UI_mainscreen_collectionModsCount_many": "%1 modów",
     "UI_mainscreen_collectionApply_overlay": "Stosowanie kolekcji...",
     "UI_mainscreen_openCollectionPage_tooltip": "Przejdź do strony kolekcji.",
     "UI_mainscreen_modsNotEnabled_tooltip": "Wymagane mody z kolekcji są wyłączone:",
@@ -139,5 +143,6 @@
     "UI_mods_preset_sync": "SYNCHRONIZUJ",
     "UI_mods_preset_update": "AKTUALIZUJ",
     "UI_mods_preset_reset": "RESETUJ",
-    "UI_mods_preset_reset_tooltip": "Wyczyść wybraną kolekcję."
+    "UI_mods_preset_reset_tooltip": "Wyczyść wybraną kolekcję.",
+    "UI_modselector_disableExtraMods_tooltip": "Wyłącz zbędne mody:"
 }

@@ -113,9 +113,12 @@
     "UI_ServerSettings_ButtonEditAdvanced_tooltip": "모든 서버 설정을 제한 없이 편집합니다.\n\nLua 리셋이 필요합니다.",
     "UI_modselector_missingCollectionMod": "{link}에서 모드를 구독하세요.",
     "UI_modselector_missingCollectionLink": "창작마당 모음집 페이지",
+    "UI_modselector_modNotInstalled": "이 모드는 설치되어 있지 않습니다.",
     "UI_mainscreen_updateAvailable_tooltip": "모음집 업데이트 가능:",
     "UI_mainscreen_hiddenMissingCount_tooltip": "%1개 더 숨겨짐.",
-    "UI_mainscreen_collectionDetected_dialog": "새 컬렉션이 감지되었습니다!\n%1\n\n지금 적용하시겠습니까 (%2 %3 %4)?",
+    "UI_mainscreen_collectionDetected_dialog": "새 컬렉션이 감지되었습니다!\n%1 (%2)\n\n지금 적용하시겠습니까 (%3 %4 %5)?",
+    "UI_mainscreen_collectionModsCount_one": "모드 %1개",
+    "UI_mainscreen_collectionModsCount_many": "모드 %1개",
     "UI_mainscreen_collectionApply_overlay": "컬렉션 적용 중...",
     "UI_mainscreen_openCollectionPage_tooltip": "창작마당 모음집 페이지 열기.",
     "UI_mainscreen_modsNotEnabled_tooltip": "모음집의 필수 모드가 비활성화되어 있습니다:",
@@ -139,5 +142,6 @@
     "UI_mods_preset_sync": "동기화",
     "UI_mods_preset_update": "업데이트",
     "UI_mods_preset_reset": "초기화",
-    "UI_mods_preset_reset_tooltip": "선택한 모음집을 해제합니다."
+    "UI_mods_preset_reset_tooltip": "선택한 모음집을 해제합니다.",
+    "UI_modselector_disableExtraMods_tooltip": "불필요한 모드 비활성화:"
 }

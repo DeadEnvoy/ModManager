@@ -448,14 +448,14 @@ function ModOrderRules.isMemberOrderValid(collection, activeArray)
 end
 
 function ModOrderRules.hasOrderConflict(modIDs)
-    if #modIDs <= 1 then return false end
-
     local posMap = {};
     for i, modId in ipairs(modIDs) do
-        posMap[modId] = i;
+        if getModInfoByID(modId) then
+            posMap[modId] = i;
+        end
     end
 
-    for i, modId in ipairs(modIDs) do
+    for modId, i in pairs(posMap) do
         local rules = ModOrderRules.getModRules(modId);
         for parentId in pairs(rules.loadAfter) do
             local parentPos = posMap[parentId];

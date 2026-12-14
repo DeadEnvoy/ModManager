@@ -2,9 +2,11 @@ require "ISUI/ISModalDialog"
 require "ModManager/ISUI/ResetOverlay"
 
 local ModListData = require("ModManager/Util/ModListData");
-local CollectionState = require("ModManager/System/CollectionState");
+local ModOrderRules = require("ModManager/Util/ModOrderRules");
+local Collections = require("ModManager/System/Collections");
 
 local FONT_HGT_SMALL = getTextManager():getFontHeight(UIFont.Small);
+local UI_BORDER_SPACING = 10;
 
 NewCollectionDialog = ISModalDialog:derive("NewCollectionDialog");
 
@@ -23,21 +25,35 @@ local function splitLines(str)
     return lines
 end
 
-local function countInstalledMods(collection)
-    local count = 0;
-    for _, modId in ipairs(collection.mods) do
-        if getModInfoByID(modId) then
-            count = count + 1;
+local PLURAL_RULES = {
+    FR = "french",
+    PL = "slavic",
+    RU = "slavic",
+};
+
+local function getPluralForm(count)
+    local rule = PLURAL_RULES[getCore():getOptionLanguageName()];
+    if rule == "slavic" then
+        local mod10, mod100 = count % 10, count % 100;
+        if mod10 == 1 and mod100 ~= 11 then
+            return "one"
         end
+        if mod10 >= 2 and mod10 <= 4 and (mod100 < 12 or mod100 > 14) then
+            return "few"
+        end
+        return "many"
     end
-    return count
+    if (rule == "french" and count <= 1) or count == 1 then
+        return "one"
+    end
+    return "many"
 end
 
 local function getUnseenCollections()
     local unseen = {};
-    for _, collection in ipairs(MAPI.Collections:get()) do
+    for _, collection in ipairs(Collections.getAll()) do
         local collections = ModListData.collectionsData[collection.ownerModID];
-        local entry = collections and collections[collection.name];
+        local entry = collections and collections[collection.id];
         if not entry or not entry.seen then
             table.insert(unseen, collection);
         end
@@ -53,9 +69,9 @@ local function markCollectionsSeen(collectionList)
             collections = {};
             ModListData.collectionsData[collection.ownerModID] = collections;
         end
-        local entry = collections[collection.name];
+        local entry = collections[collection.id];
         if not entry or not entry.seen then
-            collections[collection.name] = { seen = true };
+            collections[collection.id] = { seen = true };
             changed = true;
         end
     end
@@ -66,7 +82,7 @@ end
 
 local function pruneUnregisteredCollections()
     local registeredKeys = {};
-    for _, collection in ipairs(MAPI.Collections:get()) do
+    for _, collection in ipairs(Collections.getAll()) do
         registeredKeys[collection.key] = true;
     end
 
@@ -76,9 +92,9 @@ local function pruneUnregisteredCollections()
             ModListData.collectionsData[ownerModID] = nil;
             changed = true;
         elseif ActiveMods.getById("default"):isModActive(ownerModID) then
-            for name in pairs(collections) do
-                if not registeredKeys[ownerModID .. "/" .. name] then
-                    collections[name] = nil;
+            for collectionId in pairs(collections) do
+                if not registeredKeys[ownerModID .. "/" .. collectionId] then
+                    collections[collectionId] = nil;
                     changed = true;
                 end
             end
@@ -102,7 +118,14 @@ local function getDialogHeight(lineCount, buttonHeight)
 end
 
 local function getDialogLines(collection)
-    local text = getText("UI_mainscreen_collectionDetected_dialog", collection.name, countInstalledMods(collection), getText("UI_modselector_separator"), #collection.mods);
+    local text = getText(
+        "UI_mainscreen_collectionDetected_dialog",
+        collection.name,
+        getText("UI_mainscreen_collectionModsCount_" .. getPluralForm(#collection.mods), #collection.mods),
+        #ModOrderRules.resolve(collection, { activeMods = ActiveMods.getById("default") }).kept,
+        getText("UI_modselector_separator"),
+        #collection.mods
+    );
     return splitLines(text)
 end
 
@@ -111,8 +134,9 @@ local function openNewCollectionDialog(collection)
 
     local w, h = 350, 150;
     local dialog = NewCollectionDialog:new((getCore():getScreenWidth() / 2) - w / 2, (getCore():getScreenHeight() / 2) - h / 2, w, h, lines, collection);
+    dialog.minWidth = dialog.width;
+    dialog.widthFraction = dialog.width / getCore():getScreenWidth();
     dialog:initialise();
-    dialog:setCapture(true);
     dialog:setAlwaysOnTop(true);
     dialog:addToUIManager();
 
@@ -146,7 +170,23 @@ local function onFETickApply()
     end
     Events.OnFETick.Remove(onFETickApply);
     overlayShown = false;
-    CollectionState.applyWithSorting(pendingApply);
+    Collections.applyCollection(pendingApply);
+end
+
+local function onResolutionChange(oldw, oldh, neww, newh)
+    local dialog = NewCollectionDialog.instance;
+    if not dialog then
+        return
+    end
+
+    local width = math.max(dialog.minWidth, math.floor(neww * dialog.widthFraction));
+    dialog:setWidth(width);
+    dialog:setX((neww - width) / 2);
+    dialog:setY((newh - dialog.height) / 2);
+
+    local btnWid = dialog.yes:getWidth();
+    dialog.yes:setX((width - UI_BORDER_SPACING) / 2 - btnWid);
+    dialog.no:setX((width + UI_BORDER_SPACING) / 2);
 end
 
 function NewCollectionDialog:initialise()
@@ -163,7 +203,7 @@ function NewCollectionDialog:onClick(button)
         local unseen = getUnseenCollections();
         if #unseen > 1 then
             markCollectionsSeen({ self.param2 });
-            self:showCollection(getUnseenCollections()[1]);
+            self:showCollection(unseen[1] == self.param2 and unseen[2] or unseen[1]);
             return
         end
     end
@@ -194,6 +234,23 @@ function NewCollectionDialog:showCollection(collection)
     self.lines = getDialogLines(collection);
     self.param2 = collection;
     self:setHeight(getDialogHeight(#self.lines, self.yes:getHeight()));
+    self:setY(getCore():getScreenHeight() / 2 - self.height / 2);
+end
+
+function NewCollectionDialog:hide()
+    local dialog = NewCollectionDialog.instance;
+    if dialog and dialog:getIsVisible() then
+        dialog:setVisible(false);
+        dialog:removeFromUIManager();
+    end
+end
+
+function NewCollectionDialog:show()
+    local dialog = NewCollectionDialog.instance;
+    if dialog and not dialog:getIsVisible() then
+        dialog:addToUIManager();
+        dialog:setVisible(true);
+    end
 end
 
 function NewCollectionDialog:prerender()
@@ -222,14 +279,18 @@ local function onMainMenuEnter()
         return
     end
 
-    if CollectionState.getActiveCollection() then
+    if Collections.getActiveCollection() then
         markCollectionsSeen(unseen);
         return
     end
 
     if not NewCollectionDialog.instance then
         openNewCollectionDialog(unseen[1]);
+        return
     end
+
+    NewCollectionDialog:show();
 end
 
 Events.OnMainMenuEnter.Add(onMainMenuEnter);
+Events.OnResolutionChange.Add(onResolutionChange);

@@ -4,7 +4,7 @@ Collections allow creators to package, balance, and distribute a curated list of
 
 Three buttons next to the collection combo report how close the current setup is to the collection and let the player act on demand:
 
-- **SYNC** — pulses while enabled mods fall outside the collection, mandatory mods are disabled, or the authored load order does not match. Hovering shows the affected mods and the available action. Clicking applies the collection: extra mods are disabled, missing mandatory mods are enabled, and the authored order is restored. The changes are not saved until the player clicks ACCEPT (or SORT & ACCEPT).
+- **SYNC** — pulses while enabled mods fall outside the collection, mandatory mods are disabled, or the authored load order does not match. Hovering shows the affected mods and the available action. Clicking applies the collection: extra mods are disabled, installed collection mods that are turned off are enabled, and the authored order is restored. The changes are not saved until the player clicks ACCEPT (or SORT & ACCEPT).
 - **UPDATE** — pulses while collection mods are not installed and opens the collection's Workshop page when clicked.
 - **RESET** — clears the selected collection.
 
@@ -26,15 +26,14 @@ Create a mod with the following structure:
 
 ```text
 MyCollectionMod/
-└── 42.20/
+└── 42.23/
     ├── mod.info
-    └── media/
-        └── lua/
-            └── client/
-                └── MyCollection.lua
+    └── workshop/
+        └── collections/
+            └── MySurvivalCollection.ini
 ```
 
-In `42.20/mod.info`, add `require=ModManager`:
+In `42.23/mod.info`, add `require=ModManager`:
 ```ini
 name=My Survival Collection
 id=MySurvivalCollection
@@ -43,67 +42,54 @@ poster=poster.png
 require=ModManager
 ```
 
-### 4. Register the collection
-The registration file must be under `media/lua/client/` — registration is a client-side feature, dedicated servers do not load these scripts.
+### 4. Add the collection file
 
-In `42.20/media/lua/client/MyCollection.lua`, call `MAPI.Collections:create(...)`:
+Create a `workshop/collections/` folder inside the mod and put one ini file per collection there: `workshop/collections/<collectionId>.ini`. The folder can live in the version folder (`42.23/workshop/collections/`) or in `common/workshop/collections/`; the engine resolves which one applies the same way it resolves `mod.info`. The file name without the extension becomes the collection's stable identifier: only A-Z, a-z, 0-9 and the separators `_ . -` are allowed, the name must start with a letter or digit, and two separators must not stand next to each other.
 
-```lua
--- All mods in the collection (copied from the Share dialog)
-local mods = "ModLoadOrderSorter_b42;ModManager;ItemTweaks;VehiclePack;NewMusic;LocalizationFix"
+No Lua is involved: Mod Manager scans the collections folder of every installed mod when it starts, so a collection is detected as soon as the mod is subscribed to — the mod does not have to be enabled for the collection to show up and notify the player. The owner mod is still required: it must be listed in `Mods`, and applying the collection enables and locks it, along with Mod Manager and its dependencies.
 
--- Subset of mods from the list above that the player is allowed to toggle on or off
-local optionalMods = "NewMusic;LocalizationFix"
+A ready template is provided at `42.23/workshop/collections/example.ini`.
 
-local collection = MAPI.Collections:create(
-    "My Survival Collection",
-    3480895858,
-    mods,
-    optionalMods
-)
+```ini
+# Name of the collection displayed in Mod Manager. If two registered collections share a name, both entries are shown as Name (modID).
+DisplayName=My Survival Collection
 
--- Optional: lock the author-defined load order instead of allowing auto-sorting
-collection.options:set("autoSort", false)
+# The Workshop ID of your collection, taken from https://steamcommunity.com/workshop/filedetails/?id={workshopID}
+WorkshopID=3567084868
+
+# If true, players can change the mod load order and use auto-sorting. If false, the load order is locked to the author's sequence and cannot be changed by players.
+AutoSort=true
+
+# Semicolon-separated list of mod IDs. Copy it from Mod Manager's share window: MODS -> SHARE -> MULTIPLAYER (MODS).
+Mods=ModLoadOrderSorter_b42;ModManager;ItemTweaks;VehiclePack;NewMusic;LocalizationFix
+
+# Subset of the Mods list that players are allowed to toggle on or off. Each must be separated by a semicolon. Mods not listed here are mandatory and are always enabled when the collection is applied. Mods listed here but absent from the Mods list are ignored.
+Optional=NewMusic;LocalizationFix
 ```
 
-## API reference
+`DisplayName`, `WorkshopID` (digits only) and `Mods` (must contain `ModManager` and the mod shipping this file) are required; `AutoSort` defaults to `true` when absent; `Optional` is optional. Unknown keys are ignored, and a duplicate key inside the file rejects the collection. A file that fails to parse or validate is not registered, and the rejection is printed to the console log.
 
-### `MAPI.Collections:create(name, workshopID, mods, optional)`
+`WorkshopID=0` marks the collection as having no Workshop page. The collection itself works normally, but missing mods are only listed in the mod list with a "This mod is not installed." note: the MODS menu button and the UPDATE button do not pulse for them, and no subscription link is shown.
 
-Registers a collection in Mod Manager.
-
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `name` | `string` | Yes | Display name of the collection shown in presets and tooltips. |
-| `workshopID` | `number` or `string` | Yes | Steam Workshop ID of the collection or item. Used to direct players to the Workshop page if mods are missing. |
-| `mods` | `string` | Yes | Semicolon-separated string of all Mod IDs included in the collection (must include `ModManager`). |
-| `optional` | `string` | No | Semicolon-separated string of Mod IDs from `mods` that players are permitted to toggle on and off. |
-
-**Returns:** The created `Collection` object, or `nil` if the registration is invalid.
-
-Duplicate collection names across different mods are supported. While two active collections share a name, both entries in the preset list are shown as `Name (modID)`; with unique names the plain name is displayed.
+Duplicate collection names across different mods are supported. While two registered collections share a name, both entries in the preset list are shown as `Name (modID)`; with unique names the plain name is displayed.
 
 ### Mod rules and behavior
 
-- **Mandatory mods:** Any mod in `mods` that is not listed in `optional` is mandatory. If a player disables a mandatory mod, Mod Manager will alert them in the main menu and re-enable it when the collection is applied.
+- **Mandatory mods:** Any mod in `Mods` that is not listed in `Optional` is mandatory. If a player disables a mandatory mod, Mod Manager will alert them in the main menu and re-enable it when the collection is applied.
 - **Problematic mods exception:** Mandatory mods that produce runtime errors can be disabled freely by the player without warnings or forced re-activation until updated by their author.
-- **Optional mods:** Must be a subset of the `mods` string. If a mod ID appears in `optional` but is absent from `mods`, it is ignored. Players can freely enable or disable optional mods.
+- **Optional mods:** Must be a subset of the `Mods` value. If a mod ID appears in `Optional` but is absent from `Mods`, it is ignored. Players can freely enable or disable optional mods.
 - **Dependencies of mandatory mods:** If a mandatory mod requires another mod from the list, that dependency effectively becomes mandatory as well: it cannot be toggled off while the collection is applied, even if the author listed it as optional.
-- **Automatic protection:** Mod Manager, its dependencies, and the mod registering the collection are automatically protected while the collection is active. They show a lock icon in the UI, cannot be disabled, and can never be made optional.
+- **Automatic protection:** Mod Manager, its dependencies, and the mod shipping the collection are automatically protected while the collection is active. They show a lock icon in the UI, cannot be disabled, and can never be made optional.
 
 ## Options
 
-Collection behavior can be configured via `collection.options`:
+Collection behavior is configured through keys of the ini file:
 
-```lua
-collection.options:set("autoSort", false)
-```
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `AutoSort` | `boolean` | `true` | When `true`, players can change the mod load order and use auto-sorting. When `false`, the load order is locked to the author's sequence and cannot be changed by players. |
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `autoSort` | `boolean` | `true` | When `true`, players can change the mod load order and use auto-sorting. When `false`, the load order is locked to the author's sequence and cannot be changed by players. |
-
-When `autoSort` is `false`:
-- The manual "MODS ORDER" button is locked.
+When `AutoSort` is `false`:
+- The manual "MOD ORDER" button is locked.
 - If the player's active mod order differs from the collection sequence, Mod Manager requires clicking "SORT & ACCEPT" to restore the author's order.
 - If the author's sequence violates load rules (dependencies or load order), the lock is not applied and auto-sorting is used instead.

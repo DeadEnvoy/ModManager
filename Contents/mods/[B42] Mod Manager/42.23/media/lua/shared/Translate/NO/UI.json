@@ -113,9 +113,12 @@
     "UI_ServerSettings_ButtonEditAdvanced_tooltip": "Rediger alle serverinnstillinger uten begrensninger.\n\nKrever Reset Lua.",
     "UI_modselector_missingCollectionMod": "Abonner på modden på {link}.",
     "UI_modselector_missingCollectionLink": "samlingssiden",
+    "UI_modselector_modNotInstalled": "Denne modden er ikke installert.",
     "UI_mainscreen_updateAvailable_tooltip": "Samlingsoppdatering tilgjengelig:",
     "UI_mainscreen_hiddenMissingCount_tooltip": "%1 flere skjult.",
-    "UI_mainscreen_collectionDetected_dialog": "Ny samling oppdaget!\n%1\n\nBruke den nå (%2 %3 %4)?",
+    "UI_mainscreen_collectionDetected_dialog": "Ny samling oppdaget!\n%1 (%2)\n\nBruke den nå (%3 %4 %5)?",
+    "UI_mainscreen_collectionModsCount_one": "%1 mod",
+    "UI_mainscreen_collectionModsCount_many": "%1 mods",
     "UI_mainscreen_collectionApply_overlay": "Bruker samlingen...",
     "UI_mainscreen_openCollectionPage_tooltip": "Åpne samlingssiden.",
     "UI_mainscreen_modsNotEnabled_tooltip": "Nødvendige samlingsmodifikasjoner er deaktivert:",
@@ -139,5 +142,6 @@
     "UI_mods_preset_sync": "SYNKRONISER",
     "UI_mods_preset_update": "OPPDATER",
     "UI_mods_preset_reset": "TILBAKESTILL",
-    "UI_mods_preset_reset_tooltip": "Fjern valgt samling."
+    "UI_mods_preset_reset_tooltip": "Fjern valgt samling.",
+    "UI_modselector_disableExtraMods_tooltip": "Deaktiver ekstra modifikasjoner:"
 }

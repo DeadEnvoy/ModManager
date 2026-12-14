@@ -7,7 +7,7 @@ local MLOS_sorting = require("OptionScreens/ModSelector/MLOS_sorting");
 local ModListData = require("ModManager/Util/ModListData");
 local ModListUtil = require("ModManager/Util/ModListUtil");
 local ModOrderRules = require("ModManager/Util/ModOrderRules");
-local CollectionState = require("ModManager/System/CollectionState");
+local Collections = require("ModManager/System/Collections");
 local RestartChecker = require("ModManager/System/RestartChecker");
 
 ModSelector.Model.CATEGORIES = {
@@ -403,7 +403,7 @@ end
 function ModSelector.Model:isSortLocked(collection)
     collection = collection or self.currentCollection;
     if not collection then return false end
-    return not collection.options:get("autoSort") and not ModOrderRules.hasOrderConflict(self.collectionMods.kept)
+    return not collection.options:get("autoSort") and not ModOrderRules.hasOrderConflict(collection.mods)
 end
 
 function ModSelector.Model:hasCollectionOrderMismatch(collection)
@@ -417,9 +417,7 @@ function ModSelector.Model:hasCollectionOrderMismatch(collection)
 end
 
 function ModSelector.Model:getCollectionFinalOrder(collection, modIDs)
-    if collection.options:get("autoSort") == false
-        and not ModOrderRules.hasOrderConflict(modIDs)
-    then
+    if collection.options:get("autoSort") == false and not ModOrderRules.hasOrderConflict(collection.mods) then
         return modIDs
     end
 
@@ -469,7 +467,7 @@ function ModSelector.Model:refreshMods()
         modData.isActive = activeSet[modId] == true;
         modData.favorite = self:isFavorite(modId);
         modData.isProtected = self.currentCollection ~= nil and self:isProtected(modId);
-        modData.isExtra = collection and CollectionState.isExtraMod(modId, activeMods, collection, self.protectedMods);
+        modData.isExtra = collection and Collections.isExtraMod(modId, activeMods, collection, self.protectedMods);
         modData.isHidden = computeIsHidden(self:isHidden(modId), collection, modId, modData.isExtra);
         modData.isOptional = self:isOptional(modId);
         modData.category = self:getCategory(modId);

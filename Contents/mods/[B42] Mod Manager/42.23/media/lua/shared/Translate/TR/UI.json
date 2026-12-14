@@ -113,9 +113,12 @@
     "UI_ServerSettings_ButtonEditAdvanced_tooltip": "Tüm sunucu ayarlarını kısıtlama olmaksızın düzenler.\n\nLua'yı Sıfırla gerektirir.",
     "UI_modselector_missingCollectionMod": "Moda {link} abone olun.",
     "UI_modselector_missingCollectionLink": "koleksiyon sayfasından",
+    "UI_modselector_modNotInstalled": "Bu mod yüklü değil.",
     "UI_mainscreen_updateAvailable_tooltip": "Koleksiyon güncellemesi mevcut:",
     "UI_mainscreen_hiddenMissingCount_tooltip": "%1 tane daha gizlendi.",
-    "UI_mainscreen_collectionDetected_dialog": "Yeni koleksiyon algılandı!\n%1\n\nŞimdi uygulansın mı (%2 %3 %4)?",
+    "UI_mainscreen_collectionDetected_dialog": "Yeni koleksiyon algılandı!\n%1 (%2)\n\nŞimdi uygulansın mı (%3 %4 %5)?",
+    "UI_mainscreen_collectionModsCount_one": "%1 mod",
+    "UI_mainscreen_collectionModsCount_many": "%1 mod",
     "UI_mainscreen_collectionApply_overlay": "Koleksiyon uygulanıyor...",
     "UI_mainscreen_openCollectionPage_tooltip": "Koleksiyon sayfasını aç.",
     "UI_mainscreen_modsNotEnabled_tooltip": "Koleksiyonun zorunlu modları devre dışı bırakılmış:",
@@ -139,5 +142,6 @@
     "UI_mods_preset_sync": "SENKRONİZE ET",
     "UI_mods_preset_update": "GÜNCELLE",
     "UI_mods_preset_reset": "SIFIRLA",
-    "UI_mods_preset_reset_tooltip": "Seçili koleksiyonu temizle."
+    "UI_mods_preset_reset_tooltip": "Seçili koleksiyonu temizle.",
+    "UI_modselector_disableExtraMods_tooltip": "Fazlalık modları devre dışı bırak:"
 }

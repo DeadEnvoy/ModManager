@@ -113,9 +113,13 @@
     "UI_ServerSettings_ButtonEditAdvanced_tooltip": "Редактирование всех настроек сервера без ограничений.\n\nТребуется перезагрузка Lua.",
     "UI_modselector_missingCollectionMod": "Подпишитесь на модификацию на странице {link}.",
     "UI_modselector_missingCollectionLink": "коллекции",
+    "UI_modselector_modNotInstalled": "Данная модификация не установлена.",
     "UI_mainscreen_updateAvailable_tooltip": "Доступно обновление коллекции:",
     "UI_mainscreen_hiddenMissingCount_tooltip": "Скрыто ещё %1.",
-    "UI_mainscreen_collectionDetected_dialog": "Обнаружена новая коллекция!\n%1\n\nПрименить её сейчас (%2 %3 %4)?",
+    "UI_mainscreen_collectionDetected_dialog": "Обнаружена новая коллекция!\n%1 (%2)\n\nПрименить её сейчас (%3 %4 %5)?",
+    "UI_mainscreen_collectionModsCount_one": "%1 мод",
+    "UI_mainscreen_collectionModsCount_few": "%1 мода",
+    "UI_mainscreen_collectionModsCount_many": "%1 модов",
     "UI_mainscreen_collectionApply_overlay": "Применение коллекции...",
     "UI_mainscreen_openCollectionPage_tooltip": "Перейти на страницу коллекции.",
     "UI_mainscreen_modsNotEnabled_tooltip": "В коллекции отключены обязательные моды:",
@@ -139,5 +143,6 @@
     "UI_mods_preset_sync": "СИНХРОНИЗИРОВАТЬ",
     "UI_mods_preset_update": "ОБНОВИТЬ",
     "UI_mods_preset_reset": "СБРОСИТЬ",
-    "UI_mods_preset_reset_tooltip": "Сбросить выбранную коллекцию."
+    "UI_mods_preset_reset_tooltip": "Сбросить выбранную коллекцию.",
+    "UI_modselector_disableExtraMods_tooltip": "Отключите избыточные модификации:"
 }

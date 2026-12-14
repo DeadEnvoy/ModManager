@@ -113,9 +113,12 @@
     "UI_ServerSettings_ButtonEditAdvanced_tooltip": "Edit all server settings without restrictions.\n\nRequires Reset Lua.",
     "UI_modselector_missingCollectionMod": "Subscribe to the mod on the {link}.",
     "UI_modselector_missingCollectionLink": "collection page",
+    "UI_modselector_modNotInstalled": "This mod is not installed.",
     "UI_mainscreen_updateAvailable_tooltip": "Collection update available:",
     "UI_mainscreen_hiddenMissingCount_tooltip": "%1 more hidden.",
-    "UI_mainscreen_collectionDetected_dialog": "New collection detected!\n%1\n\nApply it now (%2 %3 %4)?",
+    "UI_mainscreen_collectionDetected_dialog": "New collection detected!\n%1 (%2)\n\nApply it now (%3 %4 %5)?",
+    "UI_mainscreen_collectionModsCount_one": "%1 mod",
+    "UI_mainscreen_collectionModsCount_many": "%1 mods",
     "UI_mainscreen_collectionApply_overlay": "Applying collection...",
     "UI_mainscreen_openCollectionPage_tooltip": "Open the collection page.",
     "UI_mainscreen_modsNotEnabled_tooltip": "Required collection mods are disabled:",
@@ -139,5 +142,6 @@
     "UI_mods_preset_sync": "SYNC",
     "UI_mods_preset_update": "UPDATE",
     "UI_mods_preset_reset": "RESET",
-    "UI_mods_preset_reset_tooltip": "Clear the selected collection."
+    "UI_mods_preset_reset_tooltip": "Clear the selected collection.",
+    "UI_modselector_disableExtraMods_tooltip": "Disable extra mods:"
 }

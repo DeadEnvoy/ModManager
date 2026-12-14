@@ -113,9 +113,12 @@
     "UI_ServerSettings_ButtonEditAdvanced_tooltip": "Modifica tutte le impostazioni del server senza restrizioni.\n\nRichiede il ripristino di Lua.",
     "UI_modselector_missingCollectionMod": "Iscriviti alla mod nella pagina della {link}.",
     "UI_modselector_missingCollectionLink": "collezione",
+    "UI_modselector_modNotInstalled": "Questa mod non è installata.",
     "UI_mainscreen_updateAvailable_tooltip": "Aggiornamento della collezione disponibile:",
     "UI_mainscreen_hiddenMissingCount_tooltip": "%1 altri nascosti.",
-    "UI_mainscreen_collectionDetected_dialog": "Nuova collezione rilevata!\n%1\n\nApplicarla ora (%2 %3 %4)?",
+    "UI_mainscreen_collectionDetected_dialog": "Nuova collezione rilevata!\n%1 (%2)\n\nApplicarla ora (%3 %4 %5)?",
+    "UI_mainscreen_collectionModsCount_one": "%1 mod",
+    "UI_mainscreen_collectionModsCount_many": "%1 mods",
     "UI_mainscreen_collectionApply_overlay": "Applicazione della collezione...",
     "UI_mainscreen_openCollectionPage_tooltip": "Apri la pagina della collezione.",
     "UI_mainscreen_modsNotEnabled_tooltip": "Le mod richieste della collezione sono disabilitate:",
@@ -139,5 +142,6 @@
     "UI_mods_preset_sync": "SINCRONIZZA",
     "UI_mods_preset_update": "AGGIORNA",
     "UI_mods_preset_reset": "AZZERA",
-    "UI_mods_preset_reset_tooltip": "Rimuovi la collezione selezionata."
+    "UI_mods_preset_reset_tooltip": "Rimuovi la collezione selezionata.",
+    "UI_modselector_disableExtraMods_tooltip": "Disabilita le mod in eccesso:"
 }

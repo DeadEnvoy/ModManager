@@ -113,9 +113,12 @@
     "UI_ServerSettings_ButtonEditAdvanced_tooltip": "Alle Servereinstellungen ohne Einschränkungen bearbeiten.\n\nErfordert einen Lua-Neustart.",
     "UI_modselector_missingCollectionMod": "Abonniere die Mod auf der {link}.",
     "UI_modselector_missingCollectionLink": "Kollektionsseite",
+    "UI_modselector_modNotInstalled": "Diese Mod ist nicht installiert.",
     "UI_mainscreen_updateAvailable_tooltip": "Kollektions-Update verfügbar:",
     "UI_mainscreen_hiddenMissingCount_tooltip": "%1 weitere ausgeblendet.",
-    "UI_mainscreen_collectionDetected_dialog": "Neue Kollektion entdeckt!\n%1\n\nJetzt anwenden (%2 %3 %4)?",
+    "UI_mainscreen_collectionDetected_dialog": "Neue Kollektion entdeckt!\n%1 (%2)\n\nJetzt anwenden (%3 %4 %5)?",
+    "UI_mainscreen_collectionModsCount_one": "%1 Mod",
+    "UI_mainscreen_collectionModsCount_many": "%1 Mods",
     "UI_mainscreen_collectionApply_overlay": "Kollektion wird angewendet...",
     "UI_mainscreen_openCollectionPage_tooltip": "Kollektionsseite öffnen.",
     "UI_mainscreen_modsNotEnabled_tooltip": "Erforderliche Kollektions-Mods sind deaktiviert:",
@@ -139,5 +142,6 @@
     "UI_mods_preset_sync": "SYNCHRONISIEREN",
     "UI_mods_preset_update": "AKTUALISIEREN",
     "UI_mods_preset_reset": "ZURÜCKSETZEN",
-    "UI_mods_preset_reset_tooltip": "Ausgewählte Kollektion abwählen."
+    "UI_mods_preset_reset_tooltip": "Ausgewählte Kollektion abwählen.",
+    "UI_modselector_disableExtraMods_tooltip": "Überflüssige Mods deaktivieren:"
 }

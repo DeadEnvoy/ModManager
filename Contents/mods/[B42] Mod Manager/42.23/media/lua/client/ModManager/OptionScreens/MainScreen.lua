@@ -2,11 +2,11 @@ require "OptionScreens/MainScreen"
 require "ModManager/OptionScreens/ModOptionsScreen"
 require "ModManager/OptionScreens/ModSelector/ModSelectorModel"
 
-local CollectionState = require("ModManager/System/CollectionState");
+local Collections = require("ModManager/System/Collections");
 
-local PULSE_PERIOD_MS = CollectionState.PULSE_PERIOD_MS;
-local PULSE_ALPHA_MIN = CollectionState.PULSE_ALPHA_MIN;
-local PULSE_ALPHA_SPAN = CollectionState.PULSE_ALPHA_SPAN;
+local PULSE_PERIOD_MS = Collections.PULSE_PERIOD_MS;
+local PULSE_ALPHA_MIN = Collections.PULSE_ALPHA_MIN;
+local PULSE_ALPHA_SPAN = Collections.PULSE_ALPHA_SPAN;
 
 Functions.PostHook.Add(MainScreen, "instantiate", function(self)
     if not self.inGame and self.modsOption then
@@ -16,11 +16,11 @@ Functions.PostHook.Add(MainScreen, "instantiate", function(self)
         local tooltip = nil;
 
         local function refreshCollectionState()
-            local collection = CollectionState.getActiveCollection();
-            local states = CollectionState.getStates(collection, ActiveMods.getById("default"));
+            local collection = Collections.getActiveCollection();
+            local states = Collections.getStates(collection, ActiveMods.getById("default"));
             collectionState = states[1];
             pulseColor = collectionState and collectionState.color;
-            tooltipDescription = CollectionState.getTooltip(states, true);
+            tooltipDescription = Collections.getTooltip(states, true);
 
             if tooltip then
                 tooltip.description = tooltipDescription or "";
@@ -37,6 +37,9 @@ Functions.PostHook.Add(MainScreen, "instantiate", function(self)
             Functions.PostHook.Add(self.bottomPanel, "setVisible", function(panel, visible)
                 if visible then
                     refreshCollectionState();
+                    NewCollectionDialog:show();
+                else
+                    NewCollectionDialog:hide();
                 end
             end);
         end
@@ -50,7 +53,7 @@ Functions.PostHook.Add(MainScreen, "instantiate", function(self)
                 if collectionState.missingMods then
                     activateSteamOverlayToWorkshopItem(collectionState.collection.workshopID);
                 else
-                    CollectionState.applyWithSorting(collectionState.collection);
+                    Collections.applyCollection(collectionState.collection);
                 end
                 return
             end

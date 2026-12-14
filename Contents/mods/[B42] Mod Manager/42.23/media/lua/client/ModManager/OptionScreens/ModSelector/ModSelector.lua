@@ -4,6 +4,7 @@ require "ModManager/OptionScreens/MainScreen"
 
 local MLOS_sorting = require("OptionScreens/ModSelector/MLOS_sorting");
 local ModOrderRules = require("ModManager/Util/ModOrderRules");
+local Collections = require("ModManager/System/Collections");
 local RestartChecker = require("ModManager/System/RestartChecker");
 
 local FONT_HGT_SMALL = getTextManager():getFontHeight(UIFont.Small);
@@ -260,6 +261,10 @@ function ModSelector:getMissingOverlay()
         return nil
     end
 
+    if not collection:hasWorkshopPage() then
+        return { text = getText("UI_modselector_modNotInstalled") };
+    end
+
     local template = getText("UI_modselector_missingCollectionMod");
     local prefix, suffix = string.match(template, "^(.-){link}(.*)$");
 
@@ -281,13 +286,19 @@ function ModSelector:updateView()
     self.mapOrderbtn.enable = showMapOrder;
     self.mapOrderbtn:setVisible(showMapOrder);
 
+    local extrasTooltip = Collections.getExtrasTooltip(self.model.currentCollection, self.model:getActiveMods(), self.model.collectionMods);
+    local hasExtras = extrasTooltip ~= nil;
+
     local isSortLocked = self.model:isSortLocked(self.model.currentCollection);
-    self.modOrderbtn:setEnable(not isSortLocked);
-    self.modOrderbtn:setTooltip(isSortLocked and getText("UI_modselector_sortLocked_tooltip") or nil);
+    self.modOrderbtn:setEnable(not isSortLocked and not hasExtras);
+    self.modOrderbtn:setTooltip(extrasTooltip or (isSortLocked and getText("UI_modselector_sortLocked_tooltip") or nil));
 
     local needsCollectionSort = isSortLocked and self.model:hasCollectionOrderMismatch(self.model.currentCollection);
-    self.acceptButton:setEnable(not needsCollectionSort);
-    self.acceptButton:setTooltip(needsCollectionSort and getText("UI_modselector_restoreCollectionOrder_tooltip", getText("UI_btn_sort_apply")) or nil);
+    self.acceptButton:setEnable(not needsCollectionSort and not hasExtras);
+    self.acceptButton:setTooltip(extrasTooltip or (needsCollectionSort and getText("UI_modselector_restoreCollectionOrder_tooltip", getText("UI_btn_sort_apply")) or nil));
+
+    self.sortAndApplyButton:setEnable(not hasExtras);
+    self.sortAndApplyButton:setTooltip(extrasTooltip or nil);
 
     local selectedItem = self.modListPanel.modList:getSelectedModData();
     if self.modInfoPanel and self.modInfoPanel:getIsVisible() then

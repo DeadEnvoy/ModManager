@@ -113,9 +113,12 @@
     "UI_ServerSettings_ButtonEditAdvanced_tooltip": "无限制地编辑所有服务器设置。\n\n需要重置 Lua。",
     "UI_modselector_missingCollectionMod": "请在{link}订阅该模组。",
     "UI_modselector_missingCollectionLink": "合集页面",
+    "UI_modselector_modNotInstalled": "该模组未安装。",
     "UI_mainscreen_updateAvailable_tooltip": "合集有可用更新：",
     "UI_mainscreen_hiddenMissingCount_tooltip": "已隐藏另外 %1 个。",
-    "UI_mainscreen_collectionDetected_dialog": "检测到新合集！\n%1\n\n是否立即应用 (%2 %3 %4)？",
+    "UI_mainscreen_collectionDetected_dialog": "检测到新合集！\n%1 (%2)\n\n是否立即应用 (%3 %4 %5)?",
+    "UI_mainscreen_collectionModsCount_one": "%1个Mod",
+    "UI_mainscreen_collectionModsCount_many": "%1个Mod",
     "UI_mainscreen_collectionApply_overlay": "正在应用合集...",
     "UI_mainscreen_openCollectionPage_tooltip": "打开合集页面。",
     "UI_mainscreen_modsNotEnabled_tooltip": "合集中的必需模组已禁用：",
@@ -139,5 +142,6 @@
     "UI_mods_preset_sync": "同步",
     "UI_mods_preset_update": "更新",
     "UI_mods_preset_reset": "重置",
-    "UI_mods_preset_reset_tooltip": "清除已选择的合集。"
+    "UI_mods_preset_reset_tooltip": "清除已选择的合集。",
+    "UI_modselector_disableExtraMods_tooltip": "禁用多余模组："
 }

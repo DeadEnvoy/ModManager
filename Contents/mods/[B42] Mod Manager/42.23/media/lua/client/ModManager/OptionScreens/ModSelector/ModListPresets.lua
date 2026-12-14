@@ -6,7 +6,7 @@ require "ModManager/OptionScreens/ModSelector/ModSelectorModel"
 
 local ModListData = require("ModManager/Util/ModListData");
 local ModOrderRules = require("ModManager/Util/ModOrderRules");
-local CollectionState = require("ModManager/System/CollectionState");
+local Collections = require("ModManager/System/Collections");
 
 local FONT_HGT_SMALL = getTextManager():getFontHeight(UIFont.Small);
 local BUTTON_HGT = FONT_HGT_SMALL + 6;
@@ -28,17 +28,14 @@ local function canForceActivate(model, modId, modData)
 end
 
 local function setupStateButton(button)
-    button.pulseBG = {r=CollectionState.PULSE_COLOR.r, g=CollectionState.PULSE_COLOR.g, b=CollectionState.PULSE_COLOR.b, a=0};
+    button.pulseBG = {r=Collections.PULSE_COLOR.r, g=Collections.PULSE_COLOR.g, b=Collections.PULSE_COLOR.b, a=0};
     button.baseBG = {r=0, g=0, b=0, a=1};
 
     Functions.PreHook.Add(button, "prerender", function(self)
         self.backgroundColor = self.pulse and self.pulseBG or self.baseBG;
         if self.pulse then
-            local wave = (math.sin(getTimestampMs() / CollectionState.PULSE_PERIOD_MS) + 1) / 2;
-            self.pulseBG.r = CollectionState.PULSE_COLOR.r;
-            self.pulseBG.g = CollectionState.PULSE_COLOR.g;
-            self.pulseBG.b = CollectionState.PULSE_COLOR.b;
-            self.pulseBG.a = CollectionState.PULSE_ALPHA_MIN + CollectionState.PULSE_ALPHA_SPAN * wave;
+            local wave = (math.sin(getTimestampMs() / Collections.PULSE_PERIOD_MS) + 1) / 2;
+            self.pulseBG.a = Collections.PULSE_ALPHA_MIN + Collections.PULSE_ALPHA_SPAN * wave;
         end
     end);
 
@@ -67,7 +64,7 @@ local function setupStateButton(button)
 end
 
 local function getSyncStates(model, collection)
-    local states = CollectionState.getStates(collection, model:getActiveMods(), model.collectionMods);
+    local states = Collections.getStates(collection, model:getActiveMods(), model.collectionMods);
     for i = #states, 1, -1 do
         if states[i].missingMods then
             table.remove(states, i);
@@ -382,7 +379,7 @@ function ModListPresets:updateView()
     end
     self.presetCombo.options = temp;
 
-    local collections = MAPI.Collections:get();
+    local collections = Collections.getAll();
     local nameCounts = {};
     for _, collection in ipairs(collections) do
         nameCounts[collection.name] = (nameCounts[collection.name] or 0) + 1;
@@ -422,12 +419,34 @@ function ModListPresets:refreshCollectionButtons()
     local syncStates = getSyncStates(self.model, collection);
     self.syncButton.pulse = #syncStates > 0;
     self.syncButton:setEnable(#syncStates > 0);
-    self.syncButton.tooltipDescription = CollectionState.getTooltip(syncStates, false);
+    self.syncButton.tooltipDescription = Collections.getTooltip(syncStates, false);
+    if #syncStates > 0 then
+        local color = syncStates[1].color;
+        self.syncButton.pulseBG.r = color.r;
+        self.syncButton.pulseBG.g = color.g;
+        self.syncButton.pulseBG.b = color.b;
+        local hover = self.syncButton.backgroundColorMouseOver;
+        hover.r = color.r;
+        hover.g = color.g;
+        hover.b = color.b;
+        hover.a = 0.5;
+    end
 
-    local missingState = CollectionState.getMissingState(collection, self.model.collectionMods);
+    local missingState = Collections.getMissingState(collection, self.model.collectionMods);
     self.updateButton.pulse = missingState ~= nil;
     self.updateButton:setEnable(missingState ~= nil);
-    self.updateButton.tooltipDescription = missingState and CollectionState.getTooltip({ missingState }, false) or nil;
+    self.updateButton.tooltipDescription = missingState and Collections.getTooltip({ missingState }, false) or nil;
+    if missingState then
+        local color = missingState.color;
+        self.updateButton.pulseBG.r = color.r;
+        self.updateButton.pulseBG.g = color.g;
+        self.updateButton.pulseBG.b = color.b;
+        local hover = self.updateButton.backgroundColorMouseOver;
+        hover.r = color.r;
+        hover.g = color.g;
+        hover.b = color.b;
+        hover.a = 0.5;
+    end
 end
 
 function ModListPresets:onSyncButton(button)
@@ -449,7 +468,7 @@ function ModListPresets:onUpdateButton(button)
         return
     end
 
-    local missingState = CollectionState.getMissingState(collection, self.model.collectionMods);
+    local missingState = Collections.getMissingState(collection, self.model.collectionMods);
     if not missingState then
         return
     end
@@ -713,16 +732,7 @@ end
 
 function ModListPresets:applyCollection(collection)
     local model = self.model;
-    local activeMods = model:getActiveMods();
-    local resolved = ModOrderRules.resolve(collection, { activeMods = activeMods });
-    local sortedModIDs = model:getCollectionFinalOrder(collection, resolved.list);
-
-    local modArray = activeMods:getMods();
-    modArray:clear();
-    for _, modId in ipairs(sortedModIDs) do
-        modArray:add(modId);
-    end
-
+    Collections.applyCollectionOrder(collection, model:getActiveMods());
     model:refreshMods();
 end
 
@@ -762,7 +772,7 @@ Functions.PostHook.Add(ModSelector.Model, "reloadMods", function(self)
         return
     end
 
-    local collection = CollectionState.getActiveCollection();
+    local collection = Collections.getActiveCollection();
 
     self:setCollection(collection);
     panel:setPresetButtonsVisible(collection == nil);

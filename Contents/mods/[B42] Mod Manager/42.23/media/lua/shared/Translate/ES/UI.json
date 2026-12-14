@@ -113,9 +113,12 @@
     "UI_ServerSettings_ButtonEditAdvanced_tooltip": "Edita todos los ajustes del servidor sin restricciones.\n\nRequiere reiniciar Lua.",
     "UI_modselector_missingCollectionMod": "Suscríbete al mod en la página de la {link}.",
     "UI_modselector_missingCollectionLink": "colección",
+    "UI_modselector_modNotInstalled": "Este mod no está instalado.",
     "UI_mainscreen_updateAvailable_tooltip": "Actualización de la colección disponible:",
     "UI_mainscreen_hiddenMissingCount_tooltip": "%1 más ocultos.",
-    "UI_mainscreen_collectionDetected_dialog": "¡Nueva colección detectada!\n%1\n\n¿Aplicarla ahora (%2 %3 %4)?",
+    "UI_mainscreen_collectionDetected_dialog": "¡Nueva colección detectada!\n%1 (%2)\n\n¿Aplicarla ahora (%3 %4 %5)?",
+    "UI_mainscreen_collectionModsCount_one": "%1 mod",
+    "UI_mainscreen_collectionModsCount_many": "%1 mods",
     "UI_mainscreen_collectionApply_overlay": "Aplicando la colección...",
     "UI_mainscreen_openCollectionPage_tooltip": "Abrir la página de la colección.",
     "UI_mainscreen_modsNotEnabled_tooltip": "Los mods obligatorios de la colección están desactivados:",
@@ -139,5 +142,6 @@
     "UI_mods_preset_sync": "SINCRONIZAR",
     "UI_mods_preset_update": "ACTUALIZAR",
     "UI_mods_preset_reset": "RESTABLECER",
-    "UI_mods_preset_reset_tooltip": "Quitar la colección seleccionada."
+    "UI_mods_preset_reset_tooltip": "Quitar la colección seleccionada.",
+    "UI_modselector_disableExtraMods_tooltip": "Desactivar mods sobrantes:"
 }
