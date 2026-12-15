@@ -35,25 +35,34 @@ function SteamWorkshopQuery.query()
 
     modMap = {};
     local workshopIDs = java.util.ArrayList.new();
-    local addedIDs = {};
-
+    local keptByModID = {};
     local directories = getModDirectoryTable();
     for _, directory in ipairs(directories) do
         local modInfo = getModInfo(directory);
-        if modInfo then
-            local workshopID = modInfo:getWorkshopID();
+        local workshopID = modInfo and modInfo:getWorkshopID();
 
-            if workshopID and workshopID ~= "" then
-                if not modMap[workshopID] then
-                    modMap[workshopID] = {};
-                end
-                table.insert(modMap[workshopID], modInfo);
-
-                if not addedIDs[workshopID] then
-                    workshopIDs:add(workshopID);
-                    addedIDs[workshopID] = true;
+        if workshopID and workshopID ~= "" then
+            local modID = modInfo:getId();
+            local kept = keptByModID[modID];
+            if not kept then
+                keptByModID[modID] = { workshopID = workshopID, modInfo = modInfo };
+            else
+                local canonical = getModInfoByID(modID);
+                if canonical and canonical:getDir() == directory then
+                    kept.workshopID = workshopID;
+                    kept.modInfo = modInfo;
                 end
             end
+        end
+    end
+
+    for _, kept in pairs(keptByModID) do
+        local wid = kept.workshopID;
+        if modMap[wid] then
+            table.insert(modMap[wid], kept.modInfo);
+        else
+            modMap[wid] = { kept.modInfo };
+            workshopIDs:add(wid);
         end
     end
 
