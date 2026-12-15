@@ -142,13 +142,14 @@ end
 
 local SNAPSHOT_FILE = "ServerSettingsSession.cfg";
 
-local function writeSessionSnapshot(settings)
+local function writeSessionSnapshot(settings, reopenModsPanel)
     local writer = getModStorage():writer(SNAPSHOT_FILE);
     if not writer then
         return false
     end
 
     writer:write("profile=" .. settings:getName() .. "\n");
+    writer:write("reopenModsPanel=" .. (reopenModsPanel and "1" or "0") .. "\n");
     writer:write("[ini]\n");
     local serverOptions = settings:getServerOptions();
     for i = 1, serverOptions:getNumOptions() do
@@ -176,7 +177,7 @@ local function readSessionSnapshot()
         return nil
     end
 
-    local snapshot = { profile = nil, ini = {}, sandbox = {}, spawnRegions = {} };
+    local snapshot = { profile = nil, reopenModsPanel = false, ini = {}, sandbox = {}, spawnRegions = {} };
     local section = nil;
     local regionName = nil;
     local line = reader:readLine();
@@ -189,6 +190,8 @@ local function readSessionSnapshot()
             section = "spawnRegions";
         elseif line:sub(1, 8) == "profile=" then
             snapshot.profile = line:sub(9);
+        elseif line:sub(1, 16) == "reopenModsPanel=" then
+            snapshot.reopenModsPanel = line:sub(17) == "1";
         elseif section == "spawnRegions" then
             if regionName == nil then
                 regionName = line;
@@ -443,7 +446,7 @@ local function onModsPanelButtonChoose(self)
             applyModsDiff(pageEdit, settings, addedMods, removedMods);
 
             ServerSettingsScreen.instance:setVisible(true, JoypadState.getMainMenuJoypad());
-            return;
+            return
         end
 
         pageEdit:settingsFromUI();
@@ -483,9 +486,9 @@ local function onModsPanelButtonChoose(self)
 
         local reason = "ServerSettingsChange" .. "=" .. settings:getName();
         if ActiveMods.requiresResetLua(activeMods) then
-            writeSessionSnapshot(settings);
+            writeSessionSnapshot(settings, true);
             getCore():ResetLua("serversettings", reason);
-            return;
+            return
         end
 
         ServerSettingsScreen.instance:setVisible(true, JoypadState.getMainMenuJoypad());
@@ -1722,7 +1725,7 @@ Functions.PostHook.Add(ServerSettingsScreen, "create", function(self)
         local reason = "ServerSettingsChange" .. "=" .. settings:getName();
         if ActiveMods.requiresResetLua(activeMods) then
             getCore():ResetLua("serversettings", reason);
-            return;
+            return
         end
 
         showPageEdit(pageEdit, settings, JoypadState.getMainMenuJoypad(), modArray, addedMods, removedMods);
@@ -1760,21 +1763,43 @@ end);
 
 Functions.PostHook.Add(ServerSettingsScreen, "onResetLua", function(self, reason)
     if not luautils.stringStarts(reason, "ServerSettingsChange") then
-        return;
+        return
     end
 
     local pageEdit = self.pageEdit;
-    if not pageEdit or not pageEdit.settings then
-        return;
+    if not pageEdit then
+        return
     end
 
-    pcall(function()
-        local snapshot = consumeSessionSnapshot();
-        if snapshot and snapshot.profile == pageEdit.settings:getName() then
-            applySessionSnapshot(pageEdit.settings, snapshot);
-            pageEdit:aboutToShow();
+    local reopenModsPanel = false;
+
+    local snapshot = consumeSessionSnapshot();
+    if not snapshot then
+        return
+    end
+
+    if pageEdit.settings and snapshot.profile ~= pageEdit.settings:getName() then
+        return
+    end
+
+    reopenModsPanel = snapshot.reopenModsPanel;
+
+    local settings = pageEdit.settings;
+    if not settings then
+        settings = ServerSettings.new(snapshot.profile);
+        if not settings:isValid() then return end
+        settings:resetToDefault();
+        applySessionSnapshot(settings, snapshot);
+        reactivateJoypadAfterResetLua();
+        if JoypadState.joypads[1] and not JoypadState.joypads[1].focus then
+            JoypadState.joypads[1].inMainMenu = true;
         end
-    end);
+        self.pageStart:setVisible(false);
+        showPageEdit(pageEdit, settings, JoypadState.getMainMenuJoypad(), ActiveMods.getById("serversettings"):getMods(), {}, {});
+    else
+        applySessionSnapshot(settings, snapshot);
+        pageEdit:aboutToShow();
+    end
 
     local modsPanel = nil;
     for _, panel in ipairs(pageEdit.customui) do
@@ -1783,7 +1808,7 @@ Functions.PostHook.Add(ServerSettingsScreen, "onResetLua", function(self, reason
             break;
         end
     end
-    if modsPanel then
+    if modsPanel and pageEdit.settings then
         local serverModSet = {};
         local serverModsString = pageEdit.settings:getServerOptions():getOptionByName("Mods"):getValue();
         for _, id in ipairs(ModListUtil.splitModIDs(serverModsString)) do
@@ -1793,6 +1818,21 @@ Functions.PostHook.Add(ServerSettingsScreen, "onResetLua", function(self, reason
             local modID = modsPanel.listbox.items[i].item.modID;
             if isRequiredMod(modID) and not serverModSet[modID] then
                 modsPanel.listbox:removeItemByIndex(i);
+            end
+        end
+    end
+
+    if reopenModsPanel then
+        local joypadData = JoypadState.getMainMenuJoypad();
+        if not (joypadData and joypadData.controller and joypadData.controller.connected) and pageEdit.tooltipPanel:isVisible() then
+            pageEdit.tooltipPanel:setVisible(false);
+        end
+        for i, listItem in ipairs(pageEdit.listbox.items) do
+            local entry = listItem.item;
+            if entry.page and entry.panel and entry.panel.Type == "ServerSettingsScreenModsPanel" then
+                pageEdit.listbox.selected = i;
+                pageEdit:onMouseDownListBox(entry);
+                break;
             end
         end
     end
@@ -1837,12 +1877,11 @@ Events.OnMainMenuEnter.Add(function()
 
         local addedMods, removedMods = updateServerSettingsMods(self.settings, modIDList);
 
-        self.settings:getServerOptions():saveServerTextFile(self.settings:getName());
-
         local reason = "ServerSettingsChange" .. "=" .. self.settings:getName();
         if ActiveMods.requiresResetLua(activeMods) then
+            writeSessionSnapshot(self.settings);
             getCore():ResetLua("serversettings", reason);
-            return;
+            return
         end
 
         showPageEdit(pageEdit, self.settings, self.joyfocus, modArray, addedMods, removedMods);
