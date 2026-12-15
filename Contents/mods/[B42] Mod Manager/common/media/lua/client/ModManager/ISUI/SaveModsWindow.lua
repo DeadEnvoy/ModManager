@@ -471,6 +471,17 @@ function SaveModsWindow:isActionButtonHovered(button)
     return button.mouseOver and button:isMouseOver() and button.enable
 end
 
+function SaveModsWindow:isOverActionButtonsZone()
+    if not self.changedModsTickbox:isSelected(1) then
+        return false
+    end
+    local mx, my = self:getMouseX(), self:getMouseY();
+    return mx >= self.syncAndLoadButton.x
+        and mx < self.loadFromSaveButton:getRight()
+        and my >= self.syncAndLoadButton.y
+        and my < self.syncAndLoadButton.y + BUTTON_HGT
+end
+
 function SaveModsWindow:prerender()
     ISPanelJoypad.prerender(self);
     self:drawTextCentre(getText("UI_mods_SaveModsTitle"), self.width / 2, UI_BORDER_SPACING + 1, 1, 1, 1, 1, UIFont.Large);
@@ -480,7 +491,7 @@ function SaveModsWindow:prerender()
     self:updateListFade(self.saveList, syncHover);
     self:updateListFade(self.activeList, loadHover);
 
-    local filterIgnored = (syncHover or loadHover) and self.changedModsTickbox:isSelected(1);
+    local filterIgnored = (self.filterIgnored and self:isOverActionButtonsZone()) or ((syncHover or loadHover) and self.changedModsTickbox:isSelected(1));
     if filterIgnored ~= self.filterIgnored then
         self.filterIgnored = filterIgnored;
         self:fillLists();
