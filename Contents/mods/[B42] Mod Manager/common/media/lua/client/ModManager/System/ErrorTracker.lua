@@ -20,10 +20,15 @@ end
 
 local function extractModAndLocation(errorStr)
     for line in errorStr:gmatch("[^\r\n]+") do
+        if line:find("Lua(Vanilla).", 1, true) then
+            return nil
+        end
         local modName = line:match("Lua%(%(MOD:(.-)%)%)%.");
-        local location = modName and line:match("([%w_.-]+%.lua:%d+)");
-        if location then
-            return modName, location;
+        if modName and not line:find(")).dispatcher(Functions.lua:", 1, true) then
+            local location = line:match("([%w_.-]+%.lua:%d+)");
+            if location then
+                return modName, location;
+            end
         end
     end
 end
