@@ -25,13 +25,11 @@ function ModShareWindow:createChildren()
         table.insert(modIds, modId);
     end
 
-    local mpModIds = {};
     local workshopIds = {};
     local workshopSeen = {};
     for _, modId in ipairs(modIds) do
         local modData = self.model.mods[modId];
         if modData and modData.workshopIDStr and modData.workshopIDStr ~= "" and (modData.timeUpdated or 0) ~= 0 then
-            table.insert(mpModIds, modId);
             if not workshopSeen[modData.workshopIDStr] then
                 workshopSeen[modData.workshopIDStr] = true;
                 table.insert(workshopIds, modData.workshopIDStr);
@@ -46,8 +44,8 @@ function ModShareWindow:createChildren()
         displayName = dateFormat:format(calendar:getTime());
     end
 
-    local soloString = displayName .. ":" .. table.concat(modIds, ";");
-    local modIdsString = table.concat(mpModIds, ";");
+    local modIdsString = table.concat(modIds, ";");
+    local soloString = displayName .. ":" .. modIdsString;
     local workshopIdsString = table.concat(workshopIds, ";");
 
     y = self:createRow(getText("UI_mainscreen_solo") .. ":", soloString, y);
