@@ -1,3 +1,17 @@
+# 1.7.5
+**UI**
+- Added a tickbox to `SaveModsWindow` that shows only the changed mods.
+
+**FIXES**
+- Fixed a mod with copies in several Workshop items sharing the same Mod ID being falsely detected as updated on every launch.
+
+**TECHNICAL**
+- The server settings window has been reworked.
+    - A newly created server profile is now kept in memory until the user saves it.
+    - `Mods` and `WorkshopItems` are no longer synchronized wholesale: each mod's Workshop ID is now linked/unlinked at the moment it is added/removed.
+    - Added the ability to link and unlink a mod's Workshop ID individually.
+- Added a compatibility patch for [Error Magnifier](https://steamcommunity.com/sharedfiles/filedetails/?id=2896041179) fixing false positive bug reports for ZLib.
+- Local mods are now included in "MULTIPLAYER (MODS)" (`ModShareWindow`).
 
 # 1.7.4
 **UI**
@@ -82,9 +96,6 @@
     - Exception: the save cannot be loaded due to maps present in it being missing.
 - Conflicts between active mods are now checked and resolved on game launch.
 - Added incompatibility with [Mod Comparer](https://steamcommunity.com/sharedfiles/filedetails/?id=3019672735).
-
-> **Note for version 42.23.0:**
-> Due to the updated mod data storage system and the restrictions it introduced, I can no longer edit the vanilla `ModOptions.ini` and `pz_modlist_settings.cfg` files. Any changes made to presets or mod options will be lost when disabling [Mod Manager](https://steamcommunity.com/sharedfiles/filedetails/?id=3567084868), starting with this version.
 
 # 1.6.3
 **MODDING**
