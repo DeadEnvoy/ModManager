@@ -1945,8 +1945,11 @@ Functions.PostHook.Add(ServerSettingsScreen, "onResetLua", function(self, reason
 end);
 
 Events.OnMainMenuEnter.Add(function()
-    local pageEdit = ServerSettingsScreen.instance.pageEdit;
+    local pageEdit = ServerSettingsScreen.instance and ServerSettingsScreen.instance.pageEdit;
+    if not pageEdit then return end
+
     local chooseModsWindow = pageEdit.chooseModsWindow;
+    if not chooseModsWindow then return end
 
     chooseModsWindow.onButtonNext = function(self)
         self:setVisible(false);
