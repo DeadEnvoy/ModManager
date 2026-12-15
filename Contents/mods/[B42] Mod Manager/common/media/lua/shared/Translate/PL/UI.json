@@ -140,6 +140,7 @@
     "UI_mods_LoadFromSave": "WCZYTAJ Z ZAPISU",
     "UI_mods_SyncAndLoad": "SYNCHRONIZUJ I WCZYTAJ",
     "UI_mods_SyncAndLoadDisabled": "Lista map nie może zostać zmieniona w istniejącym zapisie gry.",
+    "UI_mods_ShowChangedMods": "Pokaż zmienione mody",
     "UI_LoadGameScreen_MissingMap_tooltip": "Co najmniej jedna z map używanych przez ten zapis gry nie jest zainstalowana.",
     "UI_modselector_restoreCollectionOrder_tooltip": "Naciśnij „%1”, aby przywrócić kolejność modów zdefiniowaną przez kolekcję.",
     "UI_modselector_sortLocked_tooltip": "Ta kolekcja nie obsługuje zmiany kolejności ładowania modów.",

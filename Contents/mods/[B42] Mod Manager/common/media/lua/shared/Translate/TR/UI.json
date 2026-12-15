@@ -139,6 +139,7 @@
     "UI_mods_LoadFromSave": "KAYITTAN YÜKLE",
     "UI_mods_SyncAndLoad": "SENKRONİZE ET VE YÜKLE",
     "UI_mods_SyncAndLoadDisabled": "Harita listesi mevcut bir kayıtta değiştirilemez.",
+    "UI_mods_ShowChangedMods": "Değişen modları göster",
     "UI_LoadGameScreen_MissingMap_tooltip": "Bu kayıt tarafından kullanılan bir veya daha fazla harita yüklü değil.",
     "UI_modselector_restoreCollectionOrder_tooltip": "Koleksiyon tarafından tanımlanan mod sırasını geri yüklemek için “%1” düğmesine basın.",
     "UI_modselector_sortLocked_tooltip": "Bu koleksiyon mod yükleme sırasının değiştirilmesini desteklemiyor.",

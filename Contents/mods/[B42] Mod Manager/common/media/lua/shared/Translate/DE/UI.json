@@ -139,6 +139,7 @@
     "UI_mods_LoadFromSave": "AUS SPIELSTAND LADEN",
     "UI_mods_SyncAndLoad": "SYNCHRONISIEREN & LADEN",
     "UI_mods_SyncAndLoadDisabled": "Die Kartenliste kann in einem bestehenden Spielstand nicht geändert werden.",
+    "UI_mods_ShowChangedMods": "Geänderte Mods anzeigen",
     "UI_LoadGameScreen_MissingMap_tooltip": "Eine oder mehrere Karten dieses Spielstands sind nicht installiert.",
     "UI_modselector_restoreCollectionOrder_tooltip": "Drücke „%1“, um die von der Kollektion festgelegte Mod-Reihenfolge wiederherzustellen.",
     "UI_modselector_sortLocked_tooltip": "Diese Kollektion unterstützt das Ändern der Mod-Ladereihenfolge nicht.",

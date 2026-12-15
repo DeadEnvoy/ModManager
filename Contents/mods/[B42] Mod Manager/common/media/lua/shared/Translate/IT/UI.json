@@ -139,6 +139,7 @@
     "UI_mods_LoadFromSave": "CARICA DALLA PARTITA",
     "UI_mods_SyncAndLoad": "SINCRONIZZA E CARICA",
     "UI_mods_SyncAndLoadDisabled": "L'elenco delle mappe non può essere modificato in una partita esistente.",
+    "UI_mods_ShowChangedMods": "Mostra mod modificati",
     "UI_LoadGameScreen_MissingMap_tooltip": "Una o più mappe usate da questa partita non sono installate.",
     "UI_modselector_restoreCollectionOrder_tooltip": "Premi «%1» per ripristinare l'ordine dei mod definito dalla collezione.",
     "UI_modselector_sortLocked_tooltip": "Questa collezione non supporta la modifica dell'ordine di caricamento dei mod.",

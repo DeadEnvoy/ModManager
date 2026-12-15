@@ -139,6 +139,7 @@
     "UI_mods_LoadFromSave": "CARREGAR SAVE",
     "UI_mods_SyncAndLoad": "SINCRONIZAR E CARREGAR",
     "UI_mods_SyncAndLoadDisabled": "A lista de mapas não pode ser alterada em um jogo existente.",
+    "UI_mods_ShowChangedMods": "Mostrar mods alterados",
     "UI_LoadGameScreen_MissingMap_tooltip": "Um ou mais mapas usados por este jogo não estão instalados.",
     "UI_modselector_restoreCollectionOrder_tooltip": "Pressione “%1” para restaurar a ordem de mods definida pela coleção.",
     "UI_modselector_sortLocked_tooltip": "Esta coleção não suporta a alteração da ordem de carregamento dos mods.",

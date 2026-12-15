@@ -140,6 +140,7 @@
     "UI_mods_LoadFromSave": "ЗАГРУЗИТЬ ИЗ СОХРАНЕНИЯ",
     "UI_mods_SyncAndLoad": "СИНХРОНИЗИРОВАТЬ И ЗАГРУЗИТЬ",
     "UI_mods_SyncAndLoadDisabled": "Список карт не может быть изменён в существующем сохранении.",
+    "UI_mods_ShowChangedMods": "Показать измененные",
     "UI_LoadGameScreen_MissingMap_tooltip": "Одна или несколько карт, используемых этим сохранением, не установлены.",
     "UI_modselector_restoreCollectionOrder_tooltip": "Нажмите «%1», чтобы восстановить порядок модов, заданный коллекцией.",
     "UI_modselector_sortLocked_tooltip": "Данная коллекция не поддерживает изменение порядка загрузки модов.",

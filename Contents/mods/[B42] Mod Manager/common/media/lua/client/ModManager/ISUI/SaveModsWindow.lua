@@ -1,5 +1,6 @@
 require "ISUI/ISPanelJoypad"
 require "ISUI/ISScrollingListBox"
+require "ISUI/ISTickBox"
 require "ModManager/OptionScreens/MainScreen"
 require "ModManager/OptionScreens/LoadGameScreen"
 require "ModManager/OptionScreens/ModSelector/ModSelector"
@@ -77,6 +78,27 @@ local function computeGates(saveItem)
     local playerMapDirs = getMapDirs(ActiveMods.getById("default"));
     local vanillaMapDirs = getVanillaMapDirs();
 
+    local saveSet = {};
+    for _, modID in ipairs(saveMods) do
+        saveSet[modID] = true;
+    end
+    local playerSet = {};
+    for _, modID in ipairs(playerMods) do
+        playerSet[modID] = true;
+    end
+
+    local hasChangedMods = false;
+    for _, modID in ipairs(saveMods) do
+        if not playerSet[modID] then
+            hasChangedMods = true;
+        end
+    end
+    for _, modID in ipairs(playerMods) do
+        if not saveSet[modID] then
+            hasChangedMods = true;
+        end
+    end
+
     local playerMapsOk = true;
     for dir in pairs(saveMapMap) do
         if not playerMapDirs:contains(dir) then
@@ -95,6 +117,9 @@ local function computeGates(saveItem)
     return {
         saveMods = saveMods,
         playerMods = playerMods,
+        saveSet = saveSet,
+        playerSet = playerSet,
+        hasChangedMods = hasChangedMods,
         syncAllowed = playerMapsOk and noNewMaps,
     }
 end
@@ -157,6 +182,13 @@ function SaveModsWindow:createChildren()
     self.syncAndLoadButton:setSound("activate", nil);
     self:addChild(self.syncAndLoadButton);
 
+    local tickboxWidth = BUTTON_HGT + UI_BORDER_SPACING + getTextManager():MeasureStringX(UIFont.Small, getText("UI_mods_ShowChangedMods"));
+    self.changedModsTickbox = ISTickBox:new(0, 0, tickboxWidth, BUTTON_HGT, "", self, self.onChangedModsTickbox);
+    self.changedModsTickbox:initialise();
+    self.changedModsTickbox:instantiate();
+    self.changedModsTickbox:addOption(getText("UI_mods_ShowChangedMods"));
+    self:addChild(self.changedModsTickbox);
+
     self.saveModsHeader = ISLabel:new(0, 0, FONT_HGT_MEDIUM, getText("UI_mods_SaveModsColumn"), 1, 1, 1, 1, UIFont.Medium, true);
     self.saveModsHeader:initialise();
     self:addChild(self.saveModsHeader);
@@ -191,7 +223,7 @@ function SaveModsWindow:createChildren()
     self:updateButtons();
     self:layoutChildren();
 
-    self:insertNewLineOfButtons(self.backButton, self.syncAndLoadButton, self.loadFromSaveButton);
+    self:insertNewLineOfButtons(self.backButton, self.changedModsTickbox, self.syncAndLoadButton, self.loadFromSaveButton);
     self.joypadIndexY = 1;
     self.joypadIndex = 1;
     self.joypadButtons = self.joypadButtonsY[self.joypadIndexY];
@@ -207,6 +239,9 @@ function SaveModsWindow:layoutChildren()
     self.backButton:setX(UI_BORDER_SPACING + 1);
     self.backButton:setY(buttonY);
     self.backButton:setWidth(btnWidthBack);
+
+    self.changedModsTickbox:setX(self.backButton:getRight() + UI_BORDER_SPACING);
+    self.changedModsTickbox:setY(buttonY);
 
     self.loadFromSaveButton:setX(self.width - btnWidthLoad - UI_BORDER_SPACING - 1);
     self.loadFromSaveButton:setY(buttonY);
@@ -255,14 +290,9 @@ function SaveModsWindow:fillLists()
     self.saveList:clear();
     self.activeList:clear();
 
-    local saveSet = {};
-    for _, modID in ipairs(self.gates.saveMods) do
-        saveSet[modID] = true;
-    end
-    local playerSet = {};
-    for _, modID in ipairs(self.gates.playerMods) do
-        playerSet[modID] = true;
-    end
+    local showChangedOnly = self.changedModsTickbox:isSelected(1) and not self.filterIgnored;
+    local saveSet = self.gates.saveSet;
+    local playerSet = self.gates.playerSet;
 
     local saveOrder = {};
     local n = 0;
@@ -282,23 +312,32 @@ function SaveModsWindow:fillLists()
     end
 
     for _, modID in ipairs(self.gates.saveMods) do
-        local modInfo = getModInfoByID(modID);
-        local item = self.saveList:addItem(getModDisplayName(modID), modID);
-        item.category = ModSelector.instance.model:getCategory(modID);
-        item.notEnabled = not playerSet[modID] and modInfo ~= nil;
-        item.missing = not playerSet[modID] and not item.notEnabled;
-        item.misplaced = playerSet[modID] and saveOrder[modID] ~= playerOrder[modID];
+        if not showChangedOnly or not playerSet[modID] then
+            local modInfo = getModInfoByID(modID);
+            local item = self.saveList:addItem(getModDisplayName(modID), modID);
+            item.category = ModSelector.instance.model:getCategory(modID);
+            item.notEnabled = not playerSet[modID] and modInfo ~= nil;
+            item.missing = not playerSet[modID] and not item.notEnabled;
+            item.misplaced = playerSet[modID] and saveOrder[modID] ~= playerOrder[modID];
+        end
     end
     for _, modID in ipairs(self.gates.playerMods) do
-        local item = self.activeList:addItem(getModDisplayName(modID), modID);
-        item.category = ModSelector.instance.model:getCategory(modID);
-        item.newMod = not saveSet[modID];
-        item.misplaced = saveSet[modID] and saveOrder[modID] ~= playerOrder[modID];
+        if not showChangedOnly or not saveSet[modID] then
+            local item = self.activeList:addItem(getModDisplayName(modID), modID);
+            item.category = ModSelector.instance.model:getCategory(modID);
+            item.newMod = not saveSet[modID];
+            item.misplaced = saveSet[modID] and saveOrder[modID] ~= playerOrder[modID];
+        end
     end
+end
+
+function SaveModsWindow:onChangedModsTickbox()
+    self:fillLists();
 end
 
 function SaveModsWindow:updateButtons()
     setActionButtonEnabled(self.syncAndLoadButton, self.gates.syncAllowed, getText("UI_mods_SyncAndLoadDisabled"));
+    self.changedModsTickbox:disableOption(getText("UI_mods_ShowChangedMods"), not self.gates.hasChangedMods);
 end
 
 function SaveModsWindow:drawModItem(y, item, alt)
@@ -422,18 +461,30 @@ function SaveModsWindow:onKeyRelease(key)
     end
 end
 
-function SaveModsWindow:updateListFade(list, button)
-    local hovering = button.mouseOver and button:isMouseOver() and button.enable;
+function SaveModsWindow:updateListFade(list, hovering)
     list.fade:setFadeIn(hovering);
     list.fade:update();
     list.fadeAlpha = 1 - (1 - LIST_FADE_MIN_FRACTION) * list.fade:fraction();
 end
 
+function SaveModsWindow:isActionButtonHovered(button)
+    return button.mouseOver and button:isMouseOver() and button.enable
+end
+
 function SaveModsWindow:prerender()
     ISPanelJoypad.prerender(self);
     self:drawTextCentre(getText("UI_mods_SaveModsTitle"), self.width / 2, UI_BORDER_SPACING + 1, 1, 1, 1, 1, UIFont.Large);
-    self:updateListFade(self.saveList, self.syncAndLoadButton);
-    self:updateListFade(self.activeList, self.loadFromSaveButton);
+
+    local syncHover = self:isActionButtonHovered(self.syncAndLoadButton);
+    local loadHover = self:isActionButtonHovered(self.loadFromSaveButton);
+    self:updateListFade(self.saveList, syncHover);
+    self:updateListFade(self.activeList, loadHover);
+
+    local filterIgnored = (syncHover or loadHover) and self.changedModsTickbox:isSelected(1);
+    if filterIgnored ~= self.filterIgnored then
+        self.filterIgnored = filterIgnored;
+        self:fillLists();
+    end
 end
 
 function SaveModsWindow:render()
@@ -449,6 +500,7 @@ function SaveModsWindow:new(x, y, width, height, gates, gameMode, saveName, save
     o.gameMode = gameMode;
     o.saveName = saveName;
     o.saveDir = saveDir;
+    o.filterIgnored = false;
     return o
 end
 

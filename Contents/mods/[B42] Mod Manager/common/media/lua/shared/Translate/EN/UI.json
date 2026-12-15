@@ -139,6 +139,7 @@
     "UI_mods_LoadFromSave": "LOAD FROM SAVE",
     "UI_mods_SyncAndLoad": "SYNC & LOAD",
     "UI_mods_SyncAndLoadDisabled": "The map list cannot be changed in an existing save.",
+    "UI_mods_ShowChangedMods": "Show changed mods",
     "UI_LoadGameScreen_MissingMap_tooltip": "One or more maps used by this save are not installed.",
     "UI_modselector_restoreCollectionOrder_tooltip": "Press \"%1\" to restore the mod order defined by the collection.",
     "UI_modselector_sortLocked_tooltip": "This collection does not support changing the mod load order.",
