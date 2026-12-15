@@ -252,17 +252,11 @@ end);
 
 local function updateServerSettingsMods(settings, modIDList)
     local addModIDs = {};
-    local addWorkshopIDs = {};
 
     for _, modID in ipairs(modIDList) do
         local modInfo = getModInfoByID(modID);
         if modInfo then
             DefaultServerSettings:insertUnique(addModIDs, modID);
-
-            local workshopID = resolveWorkshopID(modID, modInfo);
-            if workshopID and workshopID ~= "" then
-                DefaultServerSettings:insertUnique(addWorkshopIDs, workshopID);
-            end
         end
     end
 
@@ -270,7 +264,6 @@ local function updateServerSettingsMods(settings, modIDList)
     local oldModIDs = ModListUtil.splitModIDs(oldModString);
 
     DefaultServerSettings:setServerOptionValue(settings, "Mods", addModIDs);
-    DefaultServerSettings:setServerOptionValue(settings, "WorkshopItems", addWorkshopIDs);
 
     local oldSet = {};
     for _, id in ipairs(oldModIDs) do
@@ -295,6 +288,45 @@ local function updateServerSettingsMods(settings, modIDList)
             table.insert(removedMods, id);
         end
     end
+
+    if #addedMods == 0 and #removedMods == 0 then
+        return addedMods, removedMods
+    end
+
+    local workshopIDs = ModListUtil.splitModIDs(settings:getServerOptions():getOptionByName("WorkshopItems"):getValue());
+
+    for _, modID in ipairs(addedMods) do
+        local modInfo = getModInfoByID(modID);
+        local workshopID = modInfo and resolveWorkshopID(modID, modInfo);
+        if workshopID then
+            DefaultServerSettings:insertUnique(workshopIDs, workshopID);
+        end
+    end
+
+    if #removedMods > 0 then
+        local stillUsed = {};
+        for _, modID in ipairs(addModIDs) do
+            local modInfo = getModInfoByID(modID);
+            local workshopID = modInfo and resolveWorkshopID(modID, modInfo);
+            if workshopID then
+                stillUsed[workshopID] = true;
+            end
+        end
+
+        for _, modID in ipairs(removedMods) do
+            local modInfo = getModInfoByID(modID);
+            local workshopID = modInfo and resolveWorkshopID(modID, modInfo);
+            if workshopID and not stillUsed[workshopID] then
+                for i = #workshopIDs, 1, -1 do
+                    if workshopIDs[i] == workshopID then
+                        table.remove(workshopIDs, i);
+                    end
+                end
+            end
+        end
+    end
+
+    DefaultServerSettings:setServerOptionValue(settings, "WorkshopItems", workshopIDs);
 
     return addedMods, removedMods
 end
