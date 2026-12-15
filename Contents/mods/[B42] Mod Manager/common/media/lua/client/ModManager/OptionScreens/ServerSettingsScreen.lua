@@ -585,13 +585,18 @@ local function updateModsCountLabel(panel)
     end
     if not label then return end
 
+    local linkedIDs = {};
+    for _, workshopID in ipairs(ModListUtil.splitModIDs(panel.settings:getServerOptions():getOptionByName("WorkshopItems"):getValue())) do
+        linkedIDs[workshopID] = true;
+    end
+
     local total = 0;
     local validCount = 0;
     for _, item in ipairs(panel.listbox.items) do
         total = total + 1;
         local modID = item.item.modID;
         local workshopID = resolveWorkshopID(modID, item.item.modInfo);
-        if workshopID then
+        if workshopID and linkedIDs[workshopID] then
             validCount = validCount + 1;
         end
     end
@@ -1004,11 +1009,18 @@ Functions.PostHook.Add(ServerSettingsScreen, "create", function(self)
                     end
 
                     local isUnknown = not item.item.modInfo;
+                    local isUnlinked = workshopID and workshopID ~= "" and not (self.workshopIDSet and self.workshopIDSet[workshopID]);
 
                     local textX = 8;
                     item.warningIconRect = nil;
-                    if not isUnknown and (not workshopID or workshopID == "") then
-                        if warningTexture then
+                    item.warningTooltipKey = nil;
+                    if not isUnknown then
+                        if not workshopID or workshopID == "" then
+                            item.warningTooltipKey = "UI_modselector_LocalMod_tooltip";
+                        elseif isUnlinked then
+                            item.warningTooltipKey = "UI_ServerSettings_UnlinkedMod_tooltip";
+                        end
+                        if item.warningTooltipKey and warningTexture then
                             local iconY = y + (self.itemheight - FONT_HGT_SMALL) / 2;
                             self:drawTextureScaledAspect(warningTexture, textX, iconY, FONT_HGT_SMALL, FONT_HGT_SMALL, 1);
                             item.warningIconRect = { x = textX, y = iconY, w = FONT_HGT_SMALL, h = FONT_HGT_SMALL };
@@ -1019,6 +1031,8 @@ Functions.PostHook.Add(ServerSettingsScreen, "create", function(self)
                     local dy = (self.itemheight - getTextManager():getFontFromEnum(self.font):getLineHeight()) / 2;
                     if isUnknown or (not workshopID or workshopID == "") then
                         self:drawText(item.text, textX, y + dy, 0.9, 0.0, 0.0, 0.9, self.font);
+                    elseif isUnlinked then
+                        self:drawText(item.text, textX, y + dy, 0.9, 0.45, 0.0, 0.9, self.font);
                     else
                         self:drawText(item.text, textX, y + dy, 0.9, 0.9, 0.9, 0.9, self.font);
                     end
@@ -1034,14 +1048,41 @@ Functions.PostHook.Add(ServerSettingsScreen, "create", function(self)
                         x = x + getTextManager():MeasureStringX(UIFont.Small, "[" .. getText("UI_modselector_UnknownMod") .. "]") + 4;
                     end
 
-                    if workshopID and workshopID ~= "" then
+                    if workshopID and workshopID ~= "" and not isUnlinked then
                         self:drawText("[" .. workshopID .. "]", x, y + dy, 0.6, 0.6, 0.6, 0.9, UIFont.Small);
+                    end
+
+                    if self.mouseoverselected == item.index and not self:isMouseOverScrollBar()
+                        and workshopID and workshopID ~= ""
+                        and not self.modsPanel.pageEdit.quickSetupMode then
+                        local toggleText = (self.workshopIDSet and self.workshopIDSet[workshopID]) and getText("UI_ServerSettings_btn_unlink") or getText("UI_ServerSettings_btn_link");
+                        local btnWid = 8 + getTextManager():MeasureStringX(UIFont.Small, toggleText) + 8;
+                        local btnHgt = smallFontHgt + 4;
+                        local scrollBarWid = self:isVScrollBarVisible() and 13 or 0;
+                        local btnX = self.width - 4 - scrollBarWid - btnWid;
+                        local btnY = y + (item.height - btnHgt) / 2;
+                        if self:getMouseX() > btnX - 8 then
+                            self:drawRect(btnX, btnY, btnWid, btnHgt, 1, 0.85, 0, 0);
+                            self.mouseOverButtonIndex = item.index;
+                        else
+                            self:drawRect(btnX, btnY, btnWid, btnHgt, 1, 0.50, 0.50, 0.50);
+                        end
+                        self:drawTextCentre(toggleText, btnX + btnWid / 2, y + (item.height - smallFontHgt) / 2, 0, 0, 0, 1, UIFont.Small);
                     end
 
                     return y + item.height
                 end
 
                 function panel.listbox:prerender()
+                    self.mouseOverButtonIndex = nil;
+                    self.workshopIDSet = nil;
+                    if self.modsPanel and self.modsPanel.settings then
+                        self.workshopIDSet = {};
+                        for _, workshopID in ipairs(ModListUtil.splitModIDs(self.modsPanel.settings:getServerOptions():getOptionByName("WorkshopItems"):getValue())) do
+                            self.workshopIDSet[workshopID] = true;
+                        end
+                    end
+
                     ISScrollingListBox.prerender(self);
 
                     local shouldShow = false;
@@ -1053,7 +1094,7 @@ Functions.PostHook.Add(ServerSettingsScreen, "create", function(self)
                             local r = item.warningIconRect;
                             if mx >= r.x and mx < r.x + r.w and my >= r.y and my < r.y + r.h then
                                 shouldShow = true;
-                                local tooltipText = getText("UI_modselector_LocalMod_tooltip");
+                                local tooltipText = getText(item.warningTooltipKey);
                                 if not self.warningToolTip then
                                     self.warningToolTip = ISToolTip:new();
                                     self.warningToolTip:initialise();
@@ -1075,8 +1116,41 @@ Functions.PostHook.Add(ServerSettingsScreen, "create", function(self)
                     end
                 end
 
+                panel.listbox.modsPanel = panel;
+
                 function panel.listbox:onMouseDown(x, y)
-                    ISScrollingListBox.onMouseDown(self, x, y);
+                    if self.mouseOverButtonIndex then
+                        local item = self.items[self.mouseOverButtonIndex];
+                        if item and item.item.modInfo then
+                            local modID = item.item.modInfo:getId();
+                            local workshopID = resolveWorkshopID(modID, item.item.modInfo);
+                            if workshopID then
+                                local workshopIDs = ModListUtil.splitModIDs(self.modsPanel.settings:getServerOptions():getOptionByName("WorkshopItems"):getValue());
+                                local linked = false;
+                                for _, listedID in ipairs(workshopIDs) do
+                                    if listedID == workshopID then
+                                        linked = true;
+                                        break;
+                                    end
+                                end
+
+                                if linked then
+                                    for i = #workshopIDs, 1, -1 do
+                                        if workshopIDs[i] == workshopID then
+                                            table.remove(workshopIDs, i);
+                                        end
+                                    end
+                                else
+                                    DefaultServerSettings:insertUnique(workshopIDs, workshopID);
+                                end
+
+                                DefaultServerSettings:setServerOptionValue(self.modsPanel.settings, "WorkshopItems", workshopIDs);
+                            end
+                        end
+                        self.currentItem = nil;
+                    else
+                        ISScrollingListBox.onMouseDown(self, x, y);
+                    end
                 end
             elseif panel.Type == "ServerSettingsScreenMapsPanel" then
                 ---@diagnostic disable-next-line: redefined-local
