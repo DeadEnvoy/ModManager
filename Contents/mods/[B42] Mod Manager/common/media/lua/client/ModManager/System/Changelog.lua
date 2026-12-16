@@ -1,14 +1,20 @@
 local Changelog = {};
 
-local function convertLinks(text, formatLabel)
+local function convertLinks(text, repl)
+    local result = {};
+    local pos = 1;
+    while true do
+        local start, finish, bracket, url = string.find(text, "(%b[])%(([^%)]-)%)", pos);
+        if not start then
+            break;
+        end
+        local label = string.sub(bracket, 2, -2);
+        result[#result + 1] = string.sub(text, pos, start - 1) .. repl(label, url);
+        pos = finish + 1;
+    end
+    text = table.concat(result) .. string.sub(text, pos);
     text = string.gsub(text, "\\%[", "\1");
     text = string.gsub(text, "\\%]", "\2");
-    text = string.gsub(text, "(%b[])%(([^%)]-)%)", function(bracket, url)
-        local label = string.sub(bracket, 2, -2);
-        label = string.gsub(label, "\1", "[");
-        label = string.gsub(label, "\2", "]");
-        return formatLabel(label, url)
-    end);
     text = string.gsub(text, "\1", "[");
     text = string.gsub(text, "\2", "]");
     return text
@@ -210,10 +216,8 @@ local function stripInline(text)
     text = string.gsub(text, "([^%w_])_(%S.-)_([^%w_])", "%1%2%3");
     text = string.gsub(text, "([^%w*])%*(%S.-)%*([^%w*])", "%1%2%3");
     text = string.sub(text, 2, -2);
-    text = string.gsub(text, "\\%[", "\1");
-    text = string.gsub(text, "\\%]", "\2");
     text = string.gsub(text, "%(%[(#%d+)%]%((.-)%)%)", "(%1)");
-    text = convertLinks(text, function(label, url)
+    text = convertLinks(text, function(label)
         if string.match(label, "^\".-\"$") then
             return label
         end
