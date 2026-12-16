@@ -1,3 +1,7 @@
+# 1.7.6
+**FIXES**
+- Fixed a crash when publishing a mod with links in its changelog, caused by Kahlua's `string.gsub` not passing all captures to replacement functions.
+
 # 1.7.5
 **UI**
 - Added a tickbox to `SaveModsWindow` that shows only the changed mods.
