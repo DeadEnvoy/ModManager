@@ -4,7 +4,7 @@ require "ModManager/OptionScreens/ModSelector/ModInfoPanel"
 require "ModManager/OptionScreens/ModSelector/ModInfoPanelInteractionParam"
 
 local UI_BORDER_SPACING = 10;
-local Changelog = require("ModManager/System/Changelog");
+local Changelog = require("ModManager/Util/Changelog");
 
 ModInfoPanel.ChangelogParam = ModInfoPanel.InteractionParam:derive("ModInfoPanelChangelogParam");
 

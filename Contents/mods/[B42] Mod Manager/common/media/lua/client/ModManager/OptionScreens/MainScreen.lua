@@ -2,7 +2,7 @@ require "OptionScreens/MainScreen"
 require "ModManager/OptionScreens/ModOptionsScreen"
 require "ModManager/OptionScreens/ModSelector/ModSelectorModel"
 
-local Collections = require("ModManager/System/Collections");
+local Collections = require("ModManager/Util/Collections");
 
 local PULSE_PERIOD_MS = Collections.PULSE_PERIOD_MS;
 local PULSE_ALPHA_MIN = Collections.PULSE_ALPHA_MIN;

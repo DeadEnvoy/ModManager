@@ -3,7 +3,7 @@ require "ModManager/ISUI/ResetOverlay"
 
 local ModListData = require("ModManager/Util/ModListData");
 local ModOrderRules = require("ModManager/Util/ModOrderRules");
-local Collections = require("ModManager/System/Collections");
+local Collections = require("ModManager/Util/Collections");
 
 local FONT_HGT_SMALL = getTextManager():getFontHeight(UIFont.Small);
 local UI_BORDER_SPACING = 10;

@@ -7,7 +7,7 @@ local MLOS_sorting = require("OptionScreens/ModSelector/MLOS_sorting");
 local ModListData = require("ModManager/Util/ModListData");
 local ModListUtil = require("ModManager/Util/ModListUtil");
 local ModOrderRules = require("ModManager/Util/ModOrderRules");
-local Collections = require("ModManager/System/Collections");
+local Collections = require("ModManager/Util/Collections");
 local RestartChecker = require("ModManager/System/RestartChecker");
 
 ModSelector.Model.CATEGORIES = {

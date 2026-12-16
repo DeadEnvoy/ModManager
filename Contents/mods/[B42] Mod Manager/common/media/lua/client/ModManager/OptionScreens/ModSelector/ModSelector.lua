@@ -4,7 +4,7 @@ require "ModManager/OptionScreens/MainScreen"
 
 local MLOS_sorting = require("OptionScreens/ModSelector/MLOS_sorting");
 local ModOrderRules = require("ModManager/Util/ModOrderRules");
-local Collections = require("ModManager/System/Collections");
+local Collections = require("ModManager/Util/Collections");
 local RestartChecker = require("ModManager/System/RestartChecker");
 
 local FONT_HGT_SMALL = getTextManager():getFontHeight(UIFont.Small);

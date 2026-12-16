@@ -25,7 +25,7 @@ end);
 local alertSystem = require("chuckleberryFinnModdingAlertSystem");
 local changelog_handler = require("chuckleberryFinnModding_modChangelog");
 local ModListData = require("ModManager/Util/ModListData");
-local Changelog = require("ModManager/System/Changelog");
+local Changelog = require("ModManager/Util/Changelog");
 
 local original_fetchMod = changelog_handler.fetchMod;
 function changelog_handler.fetchMod(modID, latest)

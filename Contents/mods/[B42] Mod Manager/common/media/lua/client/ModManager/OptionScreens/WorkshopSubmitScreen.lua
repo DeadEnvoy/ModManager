@@ -1,6 +1,6 @@
 require "OptionScreens/WorkshopSubmitScreen"
 
-local Changelog = require("ModManager/System/Changelog");
+local Changelog = require("ModManager/Util/Changelog");
 
 Functions.PostHook.Add(WorkshopSubmitScreen, "create", function(self)
     Functions.PostHook.Add(self.page2, "setWorkshopItem", function(page2, item)
