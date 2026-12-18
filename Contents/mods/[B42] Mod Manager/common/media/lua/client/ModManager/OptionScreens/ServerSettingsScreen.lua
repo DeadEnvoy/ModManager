@@ -246,8 +246,7 @@ local function consumeSessionSnapshot()
     return snapshot
 end
 
-Events.OnGameBoot.Add(function()
-    if isClient() then return end
+Events.OnLoadSoundBanks.Add(function()
     getModStorage():delete(SNAPSHOT_FILE);
 end);
 
