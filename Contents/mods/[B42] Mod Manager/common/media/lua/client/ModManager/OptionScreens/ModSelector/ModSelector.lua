@@ -261,6 +261,22 @@ function ModSelector:getMissingOverlay()
         return nil
     end
 
+    local selected = self.modListPanel.modList:getSelectedModData();
+    local workshopId = selected and collection:getModWorkshopID(selected.modId);
+    if workshopId then
+        local template = getText("UI_modselector_openWorkshopPage");
+        local prefix, suffix = string.match(template, "^(.-){link}(.*)$");
+
+        return {
+            prefix = prefix or template,
+            linkText = getText("UI_modselector_workshopPageLink"),
+            suffix = suffix or "",
+            onClick = function()
+                activateSteamOverlayToWorkshopItem(workshopId);
+            end,
+        }
+    end
+
     if not collection:hasWorkshopPage() then
         return { text = getText("UI_modselector_modNotInstalled") };
     end
@@ -439,6 +455,9 @@ function ModSelector:hasBlockingModal()
     if self.categorySelectWindow and self.categorySelectWindow:isReallyVisible() then
         return true
     end
+    if self.missingModsWindow and self.missingModsWindow:isReallyVisible() then
+        return true
+    end
     return false
 end
 
@@ -453,6 +472,10 @@ function ModSelector:closeBlockingModal()
     end
     if self.exportWindow and self.exportWindow:isReallyVisible() then
         self.exportWindow:onClose();
+        return true
+    end
+    if self.missingModsWindow and self.missingModsWindow:isReallyVisible() then
+        self.missingModsWindow:onClose();
         return true
     end
     return false

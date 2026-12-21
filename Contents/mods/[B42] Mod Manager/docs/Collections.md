@@ -5,7 +5,7 @@ Collections allow creators to package, balance, and distribute a curated list of
 Three buttons next to the collection combo report how close the current setup is to the collection and let the player act on demand:
 
 - **SYNC** — pulses while enabled mods fall outside the collection, mandatory mods are disabled, or the authored load order does not match. Hovering shows the affected mods and the available action. Clicking applies the collection: extra mods are disabled, installed collection mods that are turned off are enabled, and the authored order is restored. The changes are not saved until the player clicks ACCEPT (or SORT & ACCEPT).
-- **UPDATE** — pulses while collection mods are not installed and opens the collection's Workshop page when clicked.
+- **UPDATE** — pulses while collection mods are not installed. Clicking it opens a dialog listing the missing mods that have a direct Workshop link; clicking an entry opens its Workshop page without closing the dialog. When no missing mod has a direct link, the collection's Workshop page opens instead.
 - **RESET** — clears the selected collection.
 
 Enabled mods that are not part of the collection stay visible in the list, colored orange like conflicting mods, so they can be disabled manually; once disabled they leave the list.
@@ -18,8 +18,8 @@ Enable and test all the modifications you want in your collection in-game to ver
 ### 2. Copy the mod list
 1. Open the **MODS** menu in Mod Manager.
 2. Click the **SHARE** button on the bottom panel.
-3. In the popup window, locate the **Multiplayer (Mods)** row.
-4. Click the **COPY** button next to it. This copies a clean, semicolon-separated list of Mod IDs in their verified load order. Do not copy from the `Solo` or `WorkshopItems` rows.
+3. In the popup window, locate the **COLLECTION (Mods)** row.
+4. Click the **COPY** button next to it. This copies a semicolon-separated list of Mod IDs in their verified load order, each with its Workshop ID in square brackets. Do not copy from the `Solo`, `Multiplayer (Mods)` or `Multiplayer (WorkshopItems)`.
 
 ### 3. Create your mod
 Create a mod with the following structure:
@@ -60,16 +60,16 @@ WorkshopID=3567084868
 # If true, players can change the mod load order and use auto-sorting. If false, the load order is locked to the author's sequence and cannot be changed by players.
 AutoSort=true
 
-# Semicolon-separated list of mod IDs. Copy it from Mod Manager's share window: MODS -> SHARE -> MULTIPLAYER (MODS).
-Mods=ModLoadOrderSorter_b42;ModManager;ItemTweaks;VehiclePack;NewMusic;LocalizationFix
+# Semicolon-separated list of mod IDs with their Workshop IDs in square brackets. Copy it from Mod Manager's share window: MODS -> SHARE -> COLLECTION (Mods). A plain ID without brackets is also valid, but a missing mod without a Workshop ID cannot link to its own page.
+Mods=ModLoadOrderSorter_b42[3423660713];ModManager[3567084868];ItemTweaks;VehiclePack;NewMusic;LocalizationFix
 
 # Subset of the Mods list that players are allowed to toggle on or off. Each must be separated by a semicolon. Mods not listed here are mandatory and are always enabled when the collection is applied. Mods listed here but absent from the Mods list are ignored.
 Optional=NewMusic;LocalizationFix
 ```
 
-`DisplayName`, `WorkshopID` (digits only) and `Mods` (must contain `ModManager` and the mod shipping this file) are required; `AutoSort` defaults to `true` when absent; `Optional` is optional. Unknown keys are ignored, and a duplicate key inside the file rejects the collection. A file that fails to parse or validate is not registered, and the rejection is printed to the console log.
+`DisplayName`, `WorkshopID` (digits only) and `Mods` (must contain `ModManager` and the mod shipping this file) are required; `AutoSort` defaults to `true` when absent; `Optional` is optional. Unknown keys are ignored, and a duplicate key inside the file rejects the collection. A file that fails to parse or validate is not registered, and the rejection is printed to the console log. A `Mods` entry may carry its Workshop ID as `<modID>[<workshopID>]`; a plain ID stays valid but gives no direct Workshop link for the missing-mods dialog. Each mod ID may appear once: repeating it with a different Workshop ID rejects the collection, while repeating the same one is harmless — the first Workshop ID given wins.
 
-`WorkshopID=0` marks the collection as having no Workshop page. The collection itself works normally, but missing mods are only listed in the mod list with a "This mod is not installed." note: the MODS menu button and the UPDATE button do not pulse for them, and no subscription link is shown.
+`WorkshopID=0` marks the collection as having no Workshop page. The collection itself works normally: missing mods that carry their own Workshop ID make the MODS menu button and the UPDATE button pulse, and the missing-mods dialog lists them. Missing mods without a Workshop ID are not reported; they only show a "This mod is not installed." note in the mod list.
 
 Duplicate collection names across different mods are supported. While two registered collections share a name, both entries in the preset list are shown as `Name (modID)`; with unique names the plain name is displayed.
 

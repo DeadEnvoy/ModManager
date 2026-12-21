@@ -2,6 +2,7 @@ require "ISUI/ISPanelJoypad"
 require "ISUI/ISComboBox"
 
 require "ModManager/ISUI/ModPresetsWindow"
+require "ModManager/ISUI/CollectionMissingWindow"
 require "ModManager/OptionScreens/ModSelector/ModSelectorModel"
 
 local ModListData = require("ModManager/Util/ModListData");
@@ -473,7 +474,7 @@ function ModListPresets:onUpdateButton(button)
         return
     end
 
-    activateSteamOverlayToWorkshopItem(collection.workshopID);
+    CollectionMissingWindow:open(collection, missingState);
 end
 
 function ModListPresets:onResetButton(button)

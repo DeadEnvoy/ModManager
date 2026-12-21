@@ -48,6 +48,20 @@ function ModShareWindow:createChildren()
     local soloString = displayName .. ":" .. modIdsString;
     local workshopIdsString = table.concat(workshopIds, ";");
 
+    local collectionModsString = "";
+    for _, modId in ipairs(modIds) do
+        local modData = self.model.mods[modId];
+        local workshopId = modData and modData.workshopIDStr or "";
+        if collectionModsString ~= "" then
+            collectionModsString = collectionModsString .. ";";
+        end
+        if workshopId ~= "" then
+            collectionModsString = collectionModsString .. modId .. "[" .. workshopId .. "]";
+        else
+            collectionModsString = collectionModsString .. modId;
+        end
+    end
+
     y = self:createRow(getText("UI_mainscreen_solo") .. ":", soloString, y);
 
     y = y + UI_BORDER_SPACING;
@@ -57,6 +71,10 @@ function ModShareWindow:createChildren()
     y = y + UI_BORDER_SPACING;
 
     y = self:createRow(getText("UI_optionscreen_multiplayer") .. " (WorkshopItems)" .. ":", workshopIdsString, y);
+
+    y = y + UI_BORDER_SPACING;
+
+    y = self:createRow(getText("UI_mainscreen_collection") .. " (Mods)" .. ":", collectionModsString, y);
 
     y = y + UI_BORDER_SPACING;
 

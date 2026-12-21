@@ -1,9 +1,16 @@
 local SteamWorkshopQuery = {};
 local ModListData = require("ModManager/Util/ModListData");
+local Collections = require("ModManager/Util/Collections");
 
 LuaEventManager.AddEvent("OnWorkshopUpdate");
 
 SteamWorkshopQuery.isRunning = false;
+
+local titleByItem = {};
+
+function SteamWorkshopQuery.getItemTitle(workshopId)
+    return titleByItem[workshopId]
+end
 
 local modMap, hasQueried = {}, false;
 local sessionActive = false;
@@ -16,6 +23,14 @@ function SteamWorkshopQuery.OnSteamQueryCompleted(status, info)
     end
     SteamWorkshopQuery.isRunning = false;
     if status == "Completed" then
+        for i = 0, info:size() - 1 do
+            local details = info:get(i);
+            local wid = details:getIDString();
+            local title = details:getTitle();
+            if wid and wid ~= "" and title and title ~= "" then
+                titleByItem[wid] = title;
+            end
+        end
         ModListData:updateWorkshopData(info, modMap);
     end
     modMap = {};
@@ -63,6 +78,19 @@ function SteamWorkshopQuery.query()
         else
             modMap[wid] = { kept.modInfo };
             workshopIDs:add(wid);
+        end
+    end
+
+    local seen = {};
+    for i = 0, workshopIDs:size() - 1 do
+        seen[workshopIDs:get(i)] = true;
+    end
+    for _, collection in ipairs(Collections.getAll()) do
+        for _, wid in ipairs(collection.workshopItems) do
+            if not seen[wid] then
+                seen[wid] = true;
+                workshopIDs:add(wid);
+            end
         end
     end
 

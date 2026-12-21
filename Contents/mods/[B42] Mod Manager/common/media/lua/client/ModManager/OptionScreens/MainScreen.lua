@@ -1,6 +1,7 @@
 require "OptionScreens/MainScreen"
 require "ModManager/OptionScreens/ModOptionsScreen"
 require "ModManager/OptionScreens/ModSelector/ModSelectorModel"
+require "ModManager/ISUI/CollectionMissingWindow"
 
 local Collections = require("ModManager/Util/Collections");
 
@@ -10,6 +11,7 @@ local PULSE_ALPHA_SPAN = Collections.PULSE_ALPHA_SPAN;
 
 Functions.PostHook.Add(MainScreen, "instantiate", function(self)
     if not self.inGame and self.modsOption then
+        local states = {};
         local collectionState = nil;
         local pulseColor = nil;
         local tooltipDescription = nil;
@@ -17,7 +19,7 @@ Functions.PostHook.Add(MainScreen, "instantiate", function(self)
 
         local function refreshCollectionState()
             local collection = Collections.getActiveCollection();
-            local states = Collections.getStates(collection, ActiveMods.getById("default"));
+            states = Collections.getStates(collection, ActiveMods.getById("default"));
             collectionState = states[1];
             pulseColor = collectionState and collectionState.color;
             tooltipDescription = Collections.getTooltip(states, true);
@@ -50,8 +52,15 @@ Functions.PostHook.Add(MainScreen, "instantiate", function(self)
                 tooltip:removeFromUIManager();
             end
             if collectionState and isKeyDown(Keyboard.KEY_LSHIFT) then
-                if collectionState.missingMods then
-                    activateSteamOverlayToWorkshopItem(collectionState.collection.workshopID);
+                local missingState = nil;
+                for _, state in ipairs(states) do
+                    if state.missingMods then
+                        missingState = state;
+                        break;
+                    end
+                end
+                if missingState then
+                    CollectionMissingWindow:open(missingState.collection, missingState);
                 else
                     Collections.applyCollection(collectionState.collection);
                 end

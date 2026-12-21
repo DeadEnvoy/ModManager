@@ -1,11 +1,11 @@
+if Collections then return Collections end
+
 local ModListData = require("ModManager/Util/ModListData");
 local ModListUtil = require("ModManager/Util/ModListUtil");
 local ModOrderRules = require("ModManager/Util/ModOrderRules");
 local RestartChecker = require("ModManager/System/RestartChecker");
 
-local MODS_TOOLTIP_LIMIT = 8;
-
-if Collections then return Collections end
+local MOD_LIST_LIMIT = 8;
 
 local DEFAULT_OPTIONS = {
     autoSort = true,
@@ -38,10 +38,12 @@ function CollectionOptions:get(key)
     return self[key]
 end
 
+local workshopLinks = setmetatable({}, { __mode = "k" });
+
 local Collection = {};
 Collection.__index = Collection;
 
-function Collection:new(id, name, workshopID, modList, optionalSet, ownerModID)
+function Collection:new(id, name, workshopID, modList, optionalSet, ownerModID, workshopItems)
     local o = {
         id = id,
         name = name,
@@ -50,6 +52,7 @@ function Collection:new(id, name, workshopID, modList, optionalSet, ownerModID)
         options = CollectionOptions:new(),
         optional = optionalSet,
         ownerModID = ownerModID,
+        workshopItems = workshopItems,
         key = ownerModID .. "/" .. id,
     };
     return setmetatable(o, Collection)
@@ -57,6 +60,11 @@ end
 
 function Collection:isOptional(modId)
     return self.optional[modId] == true
+end
+
+function Collection:getModWorkshopID(modId)
+    local links = workshopLinks[self];
+    return links and links[modId]
 end
 
 function Collection:hasWorkshopPage()
@@ -103,6 +111,63 @@ local function buildModSet(modList)
         modSet[id] = true;
     end
     return modSet
+end
+
+local function splitModEntry(entry)
+    local modId, workshopId = string.match(entry, "^(.+)%[(%d+)%]$");
+    if not modId then
+        return entry, nil
+    end
+    if workshopId == "0" then
+        return modId, nil
+    end
+    return modId, workshopId
+end
+
+local function isItemInstalled(workshopId)
+    local itemIDs = getSteamWorkshopItemIDs();
+    if not itemIDs then
+        return false
+    end
+    for i = 0, itemIDs:size() - 1 do
+        if itemIDs:get(i) == workshopId then
+            return true
+        end
+    end
+    return false
+end
+
+local function parseModsList(modsText)
+    local list = {};
+    local workshopItems = {};
+    local workshopIds = {};
+    local seen = {};
+    local seenItems = {};
+    for _, entry in ipairs(ModListUtil.splitModIDs(modsText)) do
+        local modId, workshopId = splitModEntry(entry);
+        local stale = workshopId and not getModInfoByID(modId) and isItemInstalled(workshopId);
+        if not stale then
+            if not seen[modId] then
+                seen[modId] = true;
+                workshopIds[modId] = workshopId;
+                table.insert(list, modId);
+                if workshopId and not seenItems[workshopId] then
+                    seenItems[workshopId] = true;
+                    table.insert(workshopItems, workshopId);
+                end
+            elseif workshopId and workshopId ~= workshopIds[modId] then
+                if workshopIds[modId] then
+                    return nil, nil, nil, "Mods lists \"" .. modId .. "\" with two different workshop ids"
+                end
+                workshopIds[modId] = workshopId;
+                if not seenItems[workshopId] then
+                    seenItems[workshopId] = true;
+                    table.insert(workshopItems, workshopId);
+                end
+            end
+        end
+    end
+    return list, workshopItems, workshopIds
 end
 
 local function stripOptionalRequires(optionalSet, mandatoryIds)
@@ -224,7 +289,10 @@ function Collections.register(collectionId, values, ownerModID)
         return nil, "Mods is missing"
     end
 
-    local modList = ModListUtil.splitModIDs(modsText);
+    local modList, workshopItems, modWorkshopIds, modsProblem = parseModsList(modsText);
+    if not modList then
+        return nil, modsProblem
+    end
     local modSet = buildModSet(modList);
     if not modSet["ModManager"] then
         return nil, "Mods must contain ModManager"
@@ -241,7 +309,8 @@ function Collections.register(collectionId, values, ownerModID)
     end
 
     local optionalSet = {};
-    for _, id in ipairs(ModListUtil.splitModIDs(values.Optional)) do
+    for _, entry in ipairs(ModListUtil.splitModIDs(values.Optional)) do
+        local id = splitModEntry(entry);
         if modSet[id] then
             optionalSet[id] = true;
         end
@@ -259,7 +328,8 @@ function Collections.register(collectionId, values, ownerModID)
     end
     stripOptionalRequires(optionalSet, mandatoryIds);
 
-    local collection = Collection:new(collectionId, name, workshopID, modList, optionalSet, ownerModID);
+    local collection = Collection:new(collectionId, name, workshopID, modList, optionalSet, ownerModID, workshopItems);
+    workshopLinks[collection] = modWorkshopIds;
     if string.lower(values.AutoSort or "") == "false" then
         collection.options:set("autoSort", false);
     end
@@ -363,6 +433,7 @@ Collections.PULSE_PERIOD_MS = 280;
 Collections.PULSE_ALPHA_MIN = 0.05;
 Collections.PULSE_ALPHA_SPAN = 0.35;
 Collections.PULSE_COLOR = {r=0.3, g=0.3, b=0.3};
+Collections.MOD_LIST_LIMIT = MOD_LIST_LIMIT;
 
 local function getModDisplayName(modId)
     local modInfo = getModInfoByID(modId);
@@ -392,25 +463,36 @@ local function formatActionHint(action, showShortcut)
 end
 
 function Collections.getMissingState(collection, resolved)
-    if not collection:hasWorkshopPage() then
-        return nil
-    end
-
+    local hasPage = collection:hasWorkshopPage();
     local missingMods = {};
+    local linkedItems = {};
     for _, modId in ipairs(collection.mods) do
         if resolved.classification[modId] == "missing" then
-            table.insert(missingMods, modId);
+            local workshopId = collection:getModWorkshopID(modId);
+            if workshopId then
+                linkedItems[workshopId] = true;
+                table.insert(missingMods, modId);
+            elseif hasPage then
+                table.insert(missingMods, modId);
+            end
         end
     end
     if #missingMods == 0 then
         return nil
     end
 
+    local itemCount = 0;
+    for _ in pairs(linkedItems) do
+        itemCount = itemCount + 1;
+    end
+    local opensWindow = itemCount > 0 and (not hasPage or itemCount <= MOD_LIST_LIMIT);
+
     return {
         color = {r=0.2, g=0.8, b=0.2},
         missingMods = missingMods,
+        opensWindow = opensWindow,
         header = getText("UI_mainscreen_updateAvailable_tooltip"),
-        action = getText("UI_mainscreen_openCollectionPage_tooltip"),
+        action = getText(opensWindow and "UI_mainscreen_showMissingMods_tooltip" or "UI_mainscreen_openCollectionPage_tooltip"),
         collection = collection,
     }
 end
@@ -493,7 +575,7 @@ function Collections.getTooltip(states, showShortcut)
         table.insert(lines, " <RGB:1,1,1> " .. state.header);
         local list = state.missingMods or state.extraMods or state.disabledMods;
         if list then
-            local shownCount = math.min(#list, MODS_TOOLTIP_LIMIT);
+            local shownCount = math.min(#list, MOD_LIST_LIMIT);
             for j = 1, shownCount do
                 table.insert(lines, " <RGB:" .. state.color.r .. "," .. state.color.g .. "," .. state.color.b .. "> - " .. list[j]);
             end
@@ -522,7 +604,7 @@ function Collections.getExtrasTooltip(collection, activeMods, resolved)
     end
 
     local lines = { getText("UI_modselector_disableExtraMods_tooltip") };
-    local shownCount = math.min(#extraMods, MODS_TOOLTIP_LIMIT);
+    local shownCount = math.min(#extraMods, MOD_LIST_LIMIT);
     for j = 1, shownCount do
         table.insert(lines, " <RGB:0.9,0.2,0.2> - " .. extraMods[j]);
     end
