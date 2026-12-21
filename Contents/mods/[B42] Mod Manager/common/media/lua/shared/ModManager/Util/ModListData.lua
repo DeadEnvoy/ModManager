@@ -8,12 +8,30 @@ local function quoteStr(s)
     return string.format("%q", tostring(s or ""))
 end
 
+local function isFiniteNumber(v)
+    return type(v) == "number" and v > -math.huge and v < math.huge;
+end
+
 local stores = {
     prefs = {
         filename = "ModListData.ini",
-        getMods = function() return ModListData.data.mods end,
+        getMods = function() return ModListData.data and ModListData.data.mods end,
+        normalize = function(modData)
+            if type(modData) ~= "table" or not isFiniteNumber(modData.index) then
+                return nil
+            end
+            return {
+                index = modData.index,
+                category = type(modData.category) == "string" and modData.category or nil,
+                hidden = modData.hidden == true,
+            };
+        end,
         writeHeader = function(content)
-            table.insert(content, "    collection = " .. (ModListData.data.collection == nil and "nil" or quoteStr(ModListData.data.collection)) .. ",\r\n");
+            local collection = ModListData.data and ModListData.data.collection;
+            if type(collection) ~= "string" then
+                collection = nil;
+            end
+            table.insert(content, "    collection = " .. (collection == nil and "nil" or quoteStr(collection)) .. ",\r\n");
         end,
         writeEntry = function(entryContent, modID, modData)
             table.insert(entryContent, "        [" .. quoteStr(modID) .. "] = {\r\n");
@@ -30,10 +48,20 @@ local stores = {
     workshop = {
         filename = "WorkshopData.ini",
         getMods = function() return ModListData.workshopData end,
+        normalize = function(wsData)
+            if type(wsData) ~= "table" or not isFiniteNumber(wsData.workshopID) then
+                return nil
+            end
+            return {
+                workshopID = wsData.workshopID,
+                lastUpdate = isFiniteNumber(wsData.lastUpdate) and wsData.lastUpdate or 0,
+                state = type(wsData.state) == "string" and wsData.state or "",
+            };
+        end,
         writeEntry = function(entryContent, modID, wsData)
             table.insert(entryContent, "        [" .. quoteStr(modID) .. "] = {\r\n");
-            table.insert(entryContent, "            workshopID = " .. string.format("%.0f", wsData.workshopID or 0) .. ",\r\n");
-            table.insert(entryContent, "            lastUpdate = " .. string.format("%.0f", wsData.lastUpdate or 0) .. ",\r\n");
+            table.insert(entryContent, "            workshopID = " .. string.format("%.0f", wsData.workshopID) .. ",\r\n");
+            table.insert(entryContent, "            lastUpdate = " .. string.format("%.0f", wsData.lastUpdate) .. ",\r\n");
             table.insert(entryContent, "            state = " .. quoteStr(wsData.state) .. ",\r\n");
             table.insert(entryContent, "        },\r\n");
         end,
@@ -41,15 +69,33 @@ local stores = {
     alerts = {
         filename = "Misc/Alerts.txt",
         getMods = function() return ModListData.alertsData end,
+        normalize = function(alertData)
+            if type(alertData) ~= "table" then
+                return nil
+            end
+            return { seen = alertData.seen == true };
+        end,
         writeEntry = function(entryContent, modID, alertData)
             table.insert(entryContent, "        [" .. quoteStr(modID) .. "] = {\r\n");
-            table.insert(entryContent, "            seen = " .. tostring(alertData.seen or false) .. ",\r\n");
+            table.insert(entryContent, "            seen = " .. tostring(alertData.seen) .. ",\r\n");
             table.insert(entryContent, "        },\r\n");
         end,
     },
     collections = {
         filename = "Misc/Collections.txt",
         getMods = function() return ModListData.collectionsData end,
+        normalize = function(collections)
+            if type(collections) ~= "table" then
+                return nil
+            end
+            local result = {};
+            for name, entry in pairs(collections) do
+                if type(name) == "string" and type(entry) == "table" then
+                    result[name] = { seen = entry.seen == true };
+                end
+            end
+            return result
+        end,
         writeEntry = function(entryContent, ownerModID, collections)
             table.insert(entryContent, "        [" .. quoteStr(ownerModID) .. "] = {\r\n");
             local names = {};
@@ -59,7 +105,7 @@ local stores = {
             table.sort(names);
             for _, name in ipairs(names) do
                 table.insert(entryContent, "            [" .. quoteStr(name) .. "] = {\r\n");
-                table.insert(entryContent, "                seen = " .. tostring(collections[name].seen or false) .. ",\r\n");
+                table.insert(entryContent, "                seen = " .. tostring(collections[name].seen) .. ",\r\n");
                 table.insert(entryContent, "            },\r\n");
             end
             table.insert(entryContent, "        },\r\n");
@@ -68,14 +114,29 @@ local stores = {
     errors = {
         filename = "Misc/Errors.txt",
         getMods = function() return ModListData.errorsData end,
+        normalize = function(modErrors)
+            if type(modErrors) ~= "table" then
+                return nil
+            end
+            local result = {};
+            for errKey, errData in pairs(modErrors) do
+                if type(errKey) == "string" and type(errData) == "table" then
+                    result[errKey] = {
+                        count = isFiniteNumber(errData.count) and errData.count or 1,
+                        timestamp = isFiniteNumber(errData.timestamp) and errData.timestamp or 0,
+                    };
+                end
+            end
+            return result
+        end,
         writeEntry = function(entryContent, modID, modErrors)
             table.insert(entryContent, "        [" .. quoteStr(modID) .. "] = {\r\n");
             local sortedErrors = {};
             for errKey, errData in pairs(modErrors) do
                 table.insert(sortedErrors, {
                     key = errKey,
-                    count = errData.count or 1,
-                    timestamp = errData.timestamp or 0,
+                    count = errData.count,
+                    timestamp = errData.timestamp,
                 });
             end
             table.sort(sortedErrors, function(a, b) return a.timestamp < b.timestamp end);
@@ -293,17 +354,24 @@ local function serializeStore(store)
         store.writeHeader(content);
     end
 
-    local mods = store.getMods();
+    local mods = store.getMods() or {};
+    local prefsMods = ModListData.data and ModListData.data.mods or {};
     local entries = {};
     for modID in pairs(mods) do
-        local modData = ModListData.data.mods[modID];
-        entries[#entries + 1] = { modID = modID, index = modData and modData.index or math.huge };
+        if type(modID) == "string" then
+            local modData = prefsMods[modID];
+            local index = type(modData) == "table" and isFiniteNumber(modData.index) and modData.index or math.huge;
+            entries[#entries + 1] = { modID = modID, index = index };
+        end
     end
     table.sort(entries, compareModsByOrder);
 
     table.insert(content, "    mods = {\r\n");
     for _, entry in ipairs(entries) do
-        store.writeEntry(content, entry.modID, mods[entry.modID]);
+        local normalized = store.normalize(mods[entry.modID]);
+        if normalized then
+            store.writeEntry(content, entry.modID, normalized);
+        end
     end
     table.insert(content, "    },\r\n");
 
