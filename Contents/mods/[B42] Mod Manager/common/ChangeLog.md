@@ -1,3 +1,13 @@
+# 1.7.8
+**FIXES**
+- Fixed the `WorkshopItems` sync leaving garbage values of uninstalled mods behind.
+
+**MODDING**
+- Collection mod storage and tracking have been improved (documentation updated).
+
+**TECHNICAL**
+- Malformed mod data entries are now repaired or skipped on save.
+
 # 1.7.7
 **FIXES**
 - Removal of a leftover server profile snapshot, in case of a possible crash during editing, now happens only at game launch.
