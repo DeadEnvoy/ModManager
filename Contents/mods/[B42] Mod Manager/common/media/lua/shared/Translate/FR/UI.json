@@ -28,6 +28,7 @@
     "UI_modselector_btn_disable": "DÉSACTIVER",
     "UI_modselector_LocalMod_tooltip": "Ce mod ne sera pas téléchargé côté client.\n\nRaison : Workshop ID introuvable (mod local).\n\nSi vous êtes l'auteur de ce mod, vous devez le publier sur le Workshop et vous y abonner.",
     "UI_ServerSettings_UnlinkedMod_tooltip": "Ce mod ne sera pas téléchargé côté client.\n\nRaison : Workshop ID non lié.",
+    "UI_ServerSettings_UninstalledMod_tooltip": "Ce mod n'est pas installé et sera retiré du profil du serveur au prochain enregistrement.",
     "UI_ServerSettings_ListOfMods_VN": "Mods utilisés par ce serveur (%1 / %2) :",
     "UI_ServerSettings_SpawnRegions": "Régions d'apparition utilisées par ce serveur :",
     "UI_ServerSettings_AddSpawnRegion": "Ajouter une région d'apparition disponible à la liste :",

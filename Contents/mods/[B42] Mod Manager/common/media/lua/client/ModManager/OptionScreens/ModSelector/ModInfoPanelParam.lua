@@ -240,7 +240,7 @@ function ModInfoPanel.Param:setModInfo(modInfo)
             self.workshopID = self.modInfo:getDir();
         else
             self.name = getText("UI_modinfopanel_WorkshopID");
-            self.isNoData = self.formattedDate == "";
+            self.isNoData = self.workshopID == "";
         end
         self.labelWidth = getTextManager():MeasureStringX(UIFont.Small, self.name);
     end

@@ -314,7 +314,8 @@ function ModSelector.Model:reloadMods()
                 if workshopInfo and workshopInfo.lastUpdate and workshopInfo.lastUpdate ~= 0 then
                     data.workshopIDStr = tostring(workshopInfo.workshopID);
                 else
-                    data.workshopIDStr = "";
+                    local workshopID = modInfo:getWorkshopID();
+                    data.workshopIDStr = (workshopID and workshopID ~= "") and workshopID or "";
                 end
 
                 data.timeUpdated = (workshopInfo and workshopInfo.lastUpdate) or 0;

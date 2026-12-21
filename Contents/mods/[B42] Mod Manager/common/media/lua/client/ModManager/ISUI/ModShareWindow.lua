@@ -29,7 +29,7 @@ function ModShareWindow:createChildren()
     local workshopSeen = {};
     for _, modId in ipairs(modIds) do
         local modData = self.model.mods[modId];
-        if modData and modData.workshopIDStr and modData.workshopIDStr ~= "" and (modData.timeUpdated or 0) ~= 0 then
+        if modData and modData.workshopIDStr and modData.workshopIDStr ~= "" then
             if not workshopSeen[modData.workshopIDStr] then
                 workshopSeen[modData.workshopIDStr] = true;
                 table.insert(workshopIds, modData.workshopIDStr);

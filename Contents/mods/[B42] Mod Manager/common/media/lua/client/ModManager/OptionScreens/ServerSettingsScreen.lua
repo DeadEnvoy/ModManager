@@ -60,10 +60,14 @@ end
 
 local function resolveWorkshopID(modID, modInfo)
     local workshopInfo = ModListData:getModWorkshopInfo(modID);
-    if not workshopInfo or not workshopInfo.lastUpdate or workshopInfo.lastUpdate == 0 then
-        return nil;
+    if workshopInfo and workshopInfo.lastUpdate and workshopInfo.lastUpdate ~= 0 then
+        return tostring(workshopInfo.workshopID);
     end
-    return tostring(workshopInfo.workshopID);
+    local workshopID = modInfo and modInfo:getWorkshopID();
+    if workshopID and workshopID ~= "" then
+        return workshopID;
+    end
+    return nil;
 end
 
 local function positionVScroll(listbox, listW, listHeight)
@@ -1088,13 +1092,19 @@ Functions.PostHook.Add(ServerSettingsScreen, "create", function(self)
                     local shouldShow = false;
                     if self.mouseoverselected and self.mouseoverselected > 0 then
                         local item = self.items[self.mouseoverselected];
-                        if item and item.warningIconRect then
+                        if item then
                             local mx = self:getMouseX();
                             local my = self:getMouseY();
+                            local tooltipKey = nil;
                             local r = item.warningIconRect;
-                            if mx >= r.x and mx < r.x + r.w and my >= r.y and my < r.y + r.h then
+                            if r and mx >= r.x and mx < r.x + r.w and my >= r.y and my < r.y + r.h then
+                                tooltipKey = item.warningTooltipKey;
+                            elseif not item.item.modInfo and not self.modsPanel.pageEdit.quickSetupMode then
+                                tooltipKey = "UI_ServerSettings_UninstalledMod_tooltip";
+                            end
+                            if tooltipKey then
                                 shouldShow = true;
-                                local tooltipText = getText(item.warningTooltipKey);
+                                local tooltipText = getText(tooltipKey);
                                 if not self.warningToolTip then
                                     self.warningToolTip = ISToolTip:new();
                                     self.warningToolTip:initialise();
@@ -2021,6 +2031,38 @@ Events.OnMainMenuEnter.Add(function()
             self.settings:getServerOptions():saveServerTextFile(self.settings:getName());
         else
             self:settingsFromUI();
+
+            local oldModIDs = ModListUtil.splitModIDs(self.settings:getServerOptions():getOptionByName("Mods"):getValue());
+            local modIDs = {};
+            local linkedIDs = {};
+
+            for _, modID in ipairs(oldModIDs) do
+                local modInfo = getModInfoByID(modID);
+                if modInfo then
+                    table.insert(modIDs, modID);
+                    local workshopID = resolveWorkshopID(modID, modInfo);
+                    if workshopID then
+                        linkedIDs[workshopID] = true;
+                    end
+                end
+            end
+
+            if #modIDs ~= #oldModIDs then
+                DefaultServerSettings:setServerOptionValue(self.settings, "Mods", modIDs);
+            end
+
+            local workshopIDs = ModListUtil.splitModIDs(self.settings:getServerOptions():getOptionByName("WorkshopItems"):getValue());
+            local keptWorkshopIDs = {};
+            for _, workshopID in ipairs(workshopIDs) do
+                if linkedIDs[workshopID] then
+                    table.insert(keptWorkshopIDs, workshopID);
+                end
+            end
+
+            if #keptWorkshopIDs ~= #workshopIDs then
+                DefaultServerSettings:setServerOptionValue(self.settings, "WorkshopItems", keptWorkshopIDs);
+            end
+
             self.settings:saveFiles();
         end
         self:setVisible(false);

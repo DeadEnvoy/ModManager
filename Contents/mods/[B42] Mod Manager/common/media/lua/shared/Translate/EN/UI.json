@@ -28,6 +28,7 @@
     "UI_modselector_btn_disable": "DISABLE",
     "UI_modselector_LocalMod_tooltip": "This mod will not be downloaded on the client side.\n\nReason: Workshop ID not found (local mod).\n\nIf you are the author of this mod, you need to publish it to the Workshop and subscribe to it.",
     "UI_ServerSettings_UnlinkedMod_tooltip": "This mod will not be downloaded on the client side.\n\nReason: Workshop ID not linked.",
+    "UI_ServerSettings_UninstalledMod_tooltip": "This mod is not installed and will be removed from the server profile on the next save.",
     "UI_ServerSettings_ListOfMods_VN": "Mods used by this server (%1 / %2):",
     "UI_ServerSettings_SpawnRegions": "Spawn Regions used by this server:",
     "UI_ServerSettings_AddSpawnRegion": "Add an available spawn region to the list:",
